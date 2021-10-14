@@ -1,5 +1,4 @@
 import tkinter as tk
-from multiprocessing import Value, Array, Process
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -225,20 +224,5 @@ class Breakout:
         except KeyboardInterrupt:
             self.controller.quit()
 
-def root():
-    Breakout(width=600, height=480).start()
-def process1():
-    Breakout(width=600, height=480).start()
-def process2():
-    Breakout(width=600, height=480).start()
-
 if __name__ == "__main__":
-    root = Process(target=root, args=())
-    process1 = Process(target=process1, args=())
-    process2 = Process(target=process2, args=())
-    root.start()
-    process1.start()
-    process2.start()
-    root.join()
-    process1.join()
-    process2.join()
+    Breakout(width=600, height=480).start()
