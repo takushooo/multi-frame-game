@@ -1,4 +1,20 @@
 import tkinter as tk
+import pyautogui
+import random
+from concurrent.futures import ThreadPoolExecutor
+
+global manager
+global threads
+global orders
+global key
+global _paddle
+global _ball
+
+_paddle = []
+_ball = []
+
+threads = 100
+manager = ThreadPoolExecutor(max_workers=threads)
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -15,7 +31,7 @@ class Shape:
         return hit_x and hit_y
 
 class Paddle(Shape):
-    def __init__(self, x, y, width=45, height=8, speed=6, color="blue"):
+    def __init__(self, x, y, width=45, height=8, speed=12, color="blue"):
         super().__init__(x, y, width, height, center=True)
         self.speed = speed
         self.color = color
@@ -35,7 +51,7 @@ class Paddle(Shape):
         self.x2 += adjust
 
 class Ball(Shape):
-    def __init__(self, x, y, size=10, dx=2, dy=2, color="red"):
+    def __init__(self, x, y, size=10, dx=4, dy=4, color="red"):
         super().__init__(x, y, size, size, center=True)
         self.dx = dx
         self.dy = dy
@@ -124,7 +140,7 @@ class Score:
     def add(self, point):
         self.score += point
 
-class BreakoutModel:
+class GameModel:
     def __init__(self, width, height):
         self.paddle = Paddle(width // 2, height - 30)
         self.ball = Ball(width // 3, height * 2 // 3)
@@ -142,14 +158,28 @@ class BreakoutModel:
         self.score.add(point)
         self.over()
         self.clear()
+        self.backup()
     def over(self):
         if self.wall.catch(self.ball):
             self.message = "GAME OVER(T_T)"
     def clear(self):
         if self.blocks.are_wiped():
             self.message = "GAME CLEAR(^0^)"
+    def backup(self):
+        _paddle.append([self.paddle.x1, self.paddle.x2])
+        _ball.append([self.ball.x1, self.ball.y1, self.ball.x2, self.ball.y2])
+        if len(_paddle) >= 25:
+            confirmed = _paddle.pop(0)
+            self.paddle.x1 == confirmed[0]
+            self.paddle.x2 == confirmed[1]
+        if len(_ball) >= 25:
+            confirmed = _ball.pop(0)
+            self.paddle.x1 == confirmed[0]
+            self.paddle.y1 == confirmed[1]
+            self.paddle.x2 == confirmed[2]
+            self.paddle.y2 == confirmed[3]
 
-class BreakoutView:
+class GameView:
     SCORE_FONT = ('FixedSys', 16)
     MESSAGE_FONT = ('FixedSys', 40)
     def __init__(self, window, width, height):
@@ -174,6 +204,7 @@ class BreakoutView:
         self.delete(paddle)
         self.rectangle(paddle.x1, paddle.y1, paddle.x2, paddle.y2,
                        fill=paddle.color, tag=paddle.name)
+        #print("%d, %d, %d, %d" % (paddle.x1, paddle.y1, paddle.x2, paddle.y2))
     def ball(self, ball):
         self.delete(ball)
         self.oval(ball.x1, ball.y1, ball.x2, ball.y2,
@@ -194,35 +225,64 @@ class BreakoutView:
         if message:
             self.text(*self.center, text=message, font=self.MESSAGE_FONT)
 
-class Breakout:
-    TICK = 20  # 更新間隔
-    def __init__(self, width, height):
-        self.controller = window = tk.Tk()
-        self.model = BreakoutModel(width, height)
-        self.view = BreakoutView(window, width, height)
+class Game:
+    FRAME = 50  # 更新間隔
+    TICK = 2 # 入力検知
+    def __init__(self, name, width, height):
+        self.controller = name = tk.Tk()
+        self.model = GameModel(width, height)
+        self.view = GameView(name, width, height)
         self.view.update(self.model)
-        self.keybind()
-    def keybind(self):
+        self.readinput()
+    def readinput(self):
         self.controller.bind("q", self.controller.quit)
-        self.controller.bind("<Right>", self.model.paddle.right)
-        self.controller.bind("<Left>", self.model.paddle.left)
+        self.controller.bind("f", self.model.paddle.right)
+        self.controller.bind("s", self.model.paddle.left)
     def start(self):
         self.update()
         try:
             self.controller.mainloop()
         except KeyboardInterrupt:
             self.controller.quit()
+    def prophet(self, num, orders):
+        KEYS = ['f', 's', 'e']
+        key = []
+        for i in range(int(self.FRAME/self.TICK)):
+            key.append(random.choice(KEYS))
+        orders.append(key)
+        for i in range(int(self.FRAME/self.TICK)):
+            pyautogui.press(key[i])
+            print(key[i])
+        #print('order:'+str(num)+str(key))
+    def execute(self):
+        orders = []
+        futures = []
+        for num in range(threads):
+            future = manager.submit(self.prophet(num, orders))
+            futures.append(future)
+        while futures:
+            for future in futures:
+                if future.done():
+                    futures.remove(future)
+                else:
+                    continue
+        confirmed = random.randrange(threads)
+        key = orders[confirmed][int(self.FRAME/self.TICK)-1]
+        #print('picked_order: ('+str(confirmed)+','+str(key)+')')
+        self.model.update()
     def update(self):
         try:
             if self.model.message:
                 input("Hit return key to end")
                 self.controller.quit()
             else:
-                self.model.update()
+                #self.model.update()
                 self.view.update(self.model)
-                self.controller.after(self.TICK, self.update)
+                self.execute
+                self.controller.after(self.FRAME, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
 
 if __name__ == "__main__":
-    Breakout(width=600, height=480).start()
+    name='window'
+    Game(name, width=600, height=480).start()
