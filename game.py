@@ -1,19 +1,17 @@
 import tkinter as tk
 import pyautogui
 import random
+import os, shutil, json
 from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
 
 global manager
 global threads
 global orders
 global key
-global _paddle
-global _ball
+global data
 
-_paddle = []
-_ball = []
-
-threads = 100
+threads = 5
 manager = ThreadPoolExecutor(max_workers=threads)
 
 class Shape:
@@ -40,6 +38,12 @@ class Paddle(Shape):
         self.x1 += self.speed
         self.x2 += self.speed
     def left(self, event):
+        self.x1 -= self.speed
+        self.x2 -= self.speed
+    def _right(self):
+        self.x1 += self.speed
+        self.x2 += self.speed
+    def _left(self):
         self.x1 -= self.speed
         self.x2 -= self.speed
     def move(self):
@@ -158,26 +162,12 @@ class GameModel:
         self.score.add(point)
         self.over()
         self.clear()
-        self.backup()
     def over(self):
         if self.wall.catch(self.ball):
             self.message = "GAME OVER(T_T)"
     def clear(self):
         if self.blocks.are_wiped():
             self.message = "GAME CLEAR(^0^)"
-    def backup(self):
-        _paddle.append([self.paddle.x1, self.paddle.x2])
-        _ball.append([self.ball.x1, self.ball.y1, self.ball.x2, self.ball.y2])
-        if len(_paddle) >= 25:
-            confirmed = _paddle.pop(0)
-            self.paddle.x1 == confirmed[0]
-            self.paddle.x2 == confirmed[1]
-        if len(_ball) >= 25:
-            confirmed = _ball.pop(0)
-            self.paddle.x1 == confirmed[0]
-            self.paddle.y1 == confirmed[1]
-            self.paddle.x2 == confirmed[2]
-            self.paddle.y2 == confirmed[3]
 
 class GameView:
     SCORE_FONT = ('FixedSys', 16)
@@ -185,7 +175,7 @@ class GameView:
     def __init__(self, window, width, height):
         self.canvas = tk.Canvas(window, width=width, height=height)
         self.center = (width // 2, height // 2)
-        window.title("ブロック崩し")
+        window.title("breakout")
         window.minsize(width, height)
         window.maxsize(width, height)
         self.rectangle = self.canvas.create_rectangle
@@ -227,7 +217,7 @@ class GameView:
 
 class Game:
     FRAME = 50  # 更新間隔
-    TICK = 2 # 入力検知
+    PREDICT = 10 # 先行フレーム
     def __init__(self, name, width, height):
         self.controller = name = tk.Tk()
         self.model = GameModel(width, height)
@@ -244,44 +234,78 @@ class Game:
             self.controller.mainloop()
         except KeyboardInterrupt:
             self.controller.quit()
-    def prophet(self, num, orders):
-        KEYS = ['f', 's', 'e']
-        key = []
-        for i in range(int(self.FRAME/self.TICK)):
-            key.append(random.choice(KEYS))
-        orders.append(key)
-        for i in range(int(self.FRAME/self.TICK)):
-            pyautogui.press(key[i])
-            print(key[i])
-        #print('order:'+str(num)+str(key))
-    def execute(self):
-        orders = []
-        futures = []
-        for num in range(threads):
-            future = manager.submit(self.prophet(num, orders))
-            futures.append(future)
-        while futures:
-            for future in futures:
-                if future.done():
-                    futures.remove(future)
-                else:
-                    continue
-        confirmed = random.randrange(threads)
-        key = orders[confirmed][int(self.FRAME/self.TICK)-1]
-        #print('picked_order: ('+str(confirmed)+','+str(key)+')')
-        self.model.update()
     def update(self):
         try:
             if self.model.message:
                 input("Hit return key to end")
                 self.controller.quit()
             else:
-                #self.model.update()
+                self.model.update()
                 self.view.update(self.model)
-                self.execute
-                self.controller.after(self.FRAME, self.update)
+                self.controller.after(self.FRAME, self.execute)
         except KeyboardInterrupt:
             self.controller.quit()
+    def prophet(self, num, orders):
+        #KEYS = ['f', 's', 'e']
+        print('start #'+str(num))
+        KEYS = ['e']
+        keys = []
+        data = []
+        for i in range(self.PREDICT):
+            key = random.choice(KEYS)
+            keys.append(key)
+            if key == 'f':
+                self.model.paddle._right()
+            elif key == 's':
+                self.model.paddle._left()
+            else:
+                pass
+            path=str(num)+'-'+str(i)+'-'+str(key)
+            self.view.update(self.model)
+            self.model.update()
+            self.view.canvas.postscript(file='./cached_frame/'+path+'.ps', colormode='color')
+            self.render(path)
+            for itemID in self.view.canvas.find_all():
+                data = self.view.canvas.itemconfigure(itemID)
+                #data.append({
+                #    "config": {
+                #        "fill": self.view.canvas.itemcget(itemID, "fill"),
+                #        "tag": self.view.canvas.itemcget(itemID, "tag"),
+                #    }
+                #})
+            with open('./cached_json/'+str(num)+'-'+str(i)+'-'+str(key)+'.json', "w", encoding="utf-8") as stream:
+                json.dump(data, stream)
+        orders.append(keys)
+        print('end #'+str(num))
+    def execute(self):
+        orders = []
+        prophets = []
+        shutil.rmtree('./cached_frame/')
+        os.mkdir('./cached_frame/')
+        shutil.rmtree('./rendered_frame/')
+        os.mkdir('./rendered_frame/')
+        shutil.rmtree('./cached_json/')
+        os.mkdir('./cached_json/')
+        #################
+        ### backup t0 ###
+        #################
+        for num in range(threads):
+            prophet = manager.submit(self.prophet(num, orders))
+            prophets.append(prophet)
+        while prophets:
+            for prophet in prophets:
+                if prophet.done():
+                    prophets.remove(prophet)
+                else:
+                    continue
+        print('threads end')
+        confirmed = random.randrange(threads)
+        key = orders[confirmed][self.PREDICT-1]
+        print('picked_key: ('+str(confirmed)+', '+str(key)+')')
+        self.update()
+    def render(self, path):
+        img = Image.open('./cached_frame/'+path+'.ps')
+        img.save('./rendered_frame/'+path+'.png')
 
 if __name__ == "__main__":
     name='window'

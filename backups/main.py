@@ -204,8 +204,8 @@ class Game:
         self.readinput()
     def readinput(self):
         self.controller.bind("q", self.controller.quit)
-        self.controller.bind("<Right>", self.model.paddle.right)
-        self.controller.bind("<Left>", self.model.paddle.left)
+        self.controller.bind("f", self.model.paddle.right)
+        self.controller.bind("s", self.model.paddle.left)
     def start(self):
         self.update()
         try:
