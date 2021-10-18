@@ -246,9 +246,9 @@ class Game:
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num, orders):
-        #KEYS = ['f', 's', 'e']
         print('start #'+str(num))
-        KEYS = ['e']
+        KEYS = ['f', 's', 'e']
+        #KEYS = ['e']
         keys = []
         data = []
         for i in range(self.PREDICT):
@@ -300,9 +300,12 @@ class Game:
                     continue
         print('threads end')
         confirmed = random.randrange(threads)
-        key = orders[confirmed][self.PREDICT-1]
+        key = orders[confirmed][0]
         print('picked_key: ('+str(confirmed)+', '+str(key)+')')
-        self.update()
+        rendered=tk.PhotoImage(file='./rendered_frame/'+str(confirmed)+'-0-'+str(key)+'.png')
+        self.view.canvas.place(x=0, y=0)
+        self.view.canvas.create_image(0, 0, image=rendered, anchor=tk.NW)
+        #self.update()
     def render(self, path):
         img = Image.open('./cached_frame/'+path+'.ps')
         img.save('./rendered_frame/'+path+'.png')
