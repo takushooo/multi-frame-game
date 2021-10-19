@@ -4,6 +4,7 @@ import random
 import os, shutil, json
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
+import time
 
 global manager
 global threads
@@ -263,28 +264,37 @@ class Game:
             path=str(num)+'-'+str(i)+'-'+str(key)
             self.view.update(self.model)
             self.model.update()
+            start = time.time()
             self.view.canvas.postscript(file='./cached_frame/'+path+'.ps', colormode='color')
             self.render(path)
+            elapsed_time = time.time() - start
             for itemID in self.view.canvas.find_all():
-                data = self.view.canvas.itemconfigure(itemID)
-                #data.append({
-                #    "config": {
-                #        "fill": self.view.canvas.itemcget(itemID, "fill"),
-                #        "tag": self.view.canvas.itemcget(itemID, "tag"),
-                #    }
-                #})
+                tag = self.view.canvas.itemcget(itemID, 'tags')
+                data.append(
+                    {tag:self.view.canvas.coords(itemID)}
+                )
             with open('./cached_json/'+str(num)+'-'+str(i)+'-'+str(key)+'.json', "w", encoding="utf-8") as stream:
                 json.dump(data, stream)
         orders.append(keys)
+        print(elapsed_time)
         print('end #'+str(num))
     def execute(self):
         orders = []
         prophets = []
-        shutil.rmtree('./cached_frame/')
+        try:
+            shutil.rmtree('./cached_frame/')
+        except:
+            pass
         os.mkdir('./cached_frame/')
-        shutil.rmtree('./rendered_frame/')
+        try:
+            shutil.rmtree('./rendered_frame/')
+        except:
+            pass
         os.mkdir('./rendered_frame/')
-        shutil.rmtree('./cached_json/')
+        try:
+            shutil.rmtree('./cached_json/')
+        except:
+            pass
         os.mkdir('./cached_json/')
         #################
         ### backup t0 ###
@@ -297,18 +307,24 @@ class Game:
                 if prophet.done():
                     prophets.remove(prophet)
                 else:
+                    #print('threads end')
                     continue
-        print('threads end')
-        confirmed = random.randrange(threads)
+        #confirmed = random.randrange(threads)
+        confirmed = 0
         key = orders[confirmed][0]
         print('picked_key: ('+str(confirmed)+', '+str(key)+')')
-        rendered=tk.PhotoImage(file='./rendered_frame/'+str(confirmed)+'-0-'+str(key)+'.png')
-        self.view.canvas.place(x=0, y=0)
-        self.view.canvas.create_image(0, 0, image=rendered, anchor=tk.NW)
-        #self.update()
+        #self.overlay(confirmed, key)
+        self.update()
     def render(self, path):
-        img = Image.open('./cached_frame/'+path+'.ps')
-        img.save('./rendered_frame/'+path+'.png')
+        src='./cached_frame/'+path+'.ps'
+        dest='./rendered_frame/'+path+'.png'
+        img = Image.open(src)
+        img.save(dest)
+    def overlay(self, num, key):
+        rendered=tk.PhotoImage(file='./rendered_frame/'+str(num)+'-0-'+str(key)+'.png')
+        #self.view.canvas.place(x=0, y=0)
+        self.view.canvas.create_image(300, 240, image=rendered)
+        self.update()
 
 if __name__ == "__main__":
     name='window'
