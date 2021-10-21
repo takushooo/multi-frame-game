@@ -195,7 +195,7 @@ class GameView:
         self.delete(paddle)
         self.rectangle(paddle.x1, paddle.y1, paddle.x2, paddle.y2,
                        fill=paddle.color, tag=paddle.name)
-        #print("%d, %d, %d, %d" % (paddle.x1, paddle.y1, paddle.x2, paddle.y2))
+        print("%d, %d, %d, %d" % (paddle.x1, paddle.y1, paddle.x2, paddle.y2))
     def ball(self, ball):
         self.delete(ball)
         self.oval(ball.x1, ball.y1, ball.x2, ball.y2,

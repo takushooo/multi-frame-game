@@ -1,18 +1,4 @@
 import tkinter as tk
-import pyautogui
-import random
-import os, shutil, json
-from concurrent.futures import ThreadPoolExecutor
-from PIL import Image
-
-global manager
-global threads
-global orders
-global key
-global data
-
-threads = 5
-manager = ThreadPoolExecutor(max_workers=threads)
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -29,7 +15,7 @@ class Shape:
         return hit_x and hit_y
 
 class Paddle(Shape):
-    def __init__(self, x, y, width=45, height=8, speed=12, color="blue"):
+    def __init__(self, x, y, width=45, height=8, speed=6, color="blue"):
         super().__init__(x, y, width, height, center=True)
         self.speed = speed
         self.color = color
@@ -38,12 +24,6 @@ class Paddle(Shape):
         self.x1 += self.speed
         self.x2 += self.speed
     def left(self, event):
-        self.x1 -= self.speed
-        self.x2 -= self.speed
-    def _right(self):
-        self.x1 += self.speed
-        self.x2 += self.speed
-    def _left(self):
         self.x1 -= self.speed
         self.x2 -= self.speed
     def move(self):
@@ -55,7 +35,7 @@ class Paddle(Shape):
         self.x2 += adjust
 
 class Ball(Shape):
-    def __init__(self, x, y, size=10, dx=4, dy=4, color="red"):
+    def __init__(self, x, y, size=10, dx=2, dy=2, color="red"):
         super().__init__(x, y, size, size, center=True)
         self.dx = dx
         self.dy = dy
@@ -175,7 +155,7 @@ class GameView:
     def __init__(self, window, width, height):
         self.canvas = tk.Canvas(window, width=width, height=height)
         self.center = (width // 2, height // 2)
-        window.title("breakout")
+        window.title("ブロック崩し")
         window.minsize(width, height)
         window.maxsize(width, height)
         self.rectangle = self.canvas.create_rectangle
@@ -194,7 +174,6 @@ class GameView:
         self.delete(paddle)
         self.rectangle(paddle.x1, paddle.y1, paddle.x2, paddle.y2,
                        fill=paddle.color, tag=paddle.name)
-        #print("%d, %d, %d, %d" % (paddle.x1, paddle.y1, paddle.x2, paddle.y2))
     def ball(self, ball):
         self.delete(ball)
         self.oval(ball.x1, ball.y1, ball.x2, ball.y2,
@@ -216,12 +195,11 @@ class GameView:
             self.text(*self.center, text=message, font=self.MESSAGE_FONT)
 
 class Game:
-    FRAME = 50  # 更新間隔
-    PREDICT = 10 # 先行フレーム
-    def __init__(self, name, width, height):
-        self.controller = name = tk.Tk()
+    TICK = 20  # 更新間隔
+    def __init__(self, width, height):
+        self.controller = window = tk.Tk()
         self.model = GameModel(width, height)
-        self.view = GameView(name, width, height)
+        self.view = GameView(window, width, height)
         self.view.update(self.model)
         self.readinput()
     def readinput(self):
@@ -234,64 +212,6 @@ class Game:
             self.controller.mainloop()
         except KeyboardInterrupt:
             self.controller.quit()
-    def prophet(self, num, orders):
-        #KEYS = ['f', 's', 'e']
-        print('start #'+str(num))
-        KEYS = ['e']
-        keys = []
-        data = []
-        for i in range(self.PREDICT):
-            key = random.choice(KEYS)
-            keys.append(key)
-            if key == 'f':
-                self.model.paddle._right()
-            elif key == 's':
-                self.model.paddle._left()
-            else:
-                pass
-            path=str(num)+'-'+str(i)+'-'+str(key)
-            self.view.update(self.model)
-            self.model.update()
-            self.view.canvas.postscript(file='./cached_frame/'+path+'.ps', colormode='color')
-            self.render(path)
-            for itemID in self.view.canvas.find_all():
-                data = self.view.canvas.itemconfigure(itemID)
-                #data.append({
-                #    "config": {
-                #        "fill": self.view.canvas.itemcget(itemID, "fill"),
-                #        "tag": self.view.canvas.itemcget(itemID, "tag"),
-                #    }
-                #})
-            with open('./cached_json/'+str(num)+'-'+str(i)+'-'+str(key)+'.json', "w", encoding="utf-8") as stream:
-                json.dump(data, stream)
-        orders.append(keys)
-        print('end #'+str(num))
-    def execute(self):
-        orders = []
-        prophets = []
-        shutil.rmtree('./cached_frame/')
-        os.mkdir('./cached_frame/')
-        shutil.rmtree('./rendered_frame/')
-        os.mkdir('./rendered_frame/')
-        shutil.rmtree('./cached_json/')
-        os.mkdir('./cached_json/')
-        #################
-        ### backup t0 ###
-        #################
-        for num in range(threads):
-            prophet = manager.submit(self.prophet(num, orders))
-            prophets.append(prophet)
-        while prophets:
-            for prophet in prophets:
-                if prophet.done():
-                    prophets.remove(prophet)
-                else:
-                    continue
-        print('threads end')
-        confirmed = random.randrange(threads)
-        key = orders[confirmed][self.PREDICT-1]
-        print('picked_key: ('+str(confirmed)+', '+str(key)+')')
-        self.update()
     def update(self):
         try:
             if self.model.message:
@@ -300,13 +220,9 @@ class Game:
             else:
                 self.model.update()
                 self.view.update(self.model)
-                self.controller.after(self.FRAME, self.execute)
+                self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
-    def render(self, path):
-        img = Image.open('./cached_frame/'+path+'.ps')
-        img.save('./rendered_frame/'+path+'.png')
 
 if __name__ == "__main__":
-    name='window'
-    Game(name, width=600, height=480).start()
+    Game(width=600, height=480).start()
