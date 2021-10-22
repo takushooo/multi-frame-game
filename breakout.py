@@ -1,5 +1,9 @@
 import tkinter as tk
 import time
+import threading
+import multiprocessing
+import os
+
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -214,17 +218,39 @@ class Game:
         except KeyboardInterrupt:
             self.controller.quit()
     def update(self):
+        num = 9
+        threads = []
         try:
             if self.model.message:
                 input("Hit return key to end")
                 self.controller.quit()
             else:
-                self.model.update()
-                self.view.update(self.model)
-                self.view.canvas.postscript(file='./cached_frame/'+str(time.monotonic_ns())+'.ps', colormode='color')
-                self.controller.after(self.TICK, self.update)
+                for i in range(num):
+                    if i == 0:
+                        thread = threading.Thread(target=self.loop,args=(i,))
+                        threads.append(thread)
+                    else:
+                        thread = threading.Thread(target=self.prophet,args=(i,))
+                        threads.append(thread)
+                for thread in threads:
+                    thread.start()
         except KeyboardInterrupt:
             self.controller.quit()
+    def loop(self, num):
+        #print('mainloop')
+        self.model.update()
+        self.view.update(self.model)
+        self.controller.after(self.TICK, self.update)
+    def prophet(self, num):
+        for frame in range(10):
+            #print(num)
+            #self.model.update()
+            #self.view.update(self.model)
+            self.view.canvas.postscript(file='./cached_frame/'+str(num)+'_'+str(frame)+'.ps', colormode='color')
+        #print("現在のスレッドの数: " + str(threading.activeCount()))
+
 
 if __name__ == "__main__":
+    global threads
+    threads = ['thread00', 'thread01', 'thread02']
     Game('window', width=600, height=480).start()

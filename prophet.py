@@ -8,7 +8,7 @@ import shutil
 
 def prophet(num):
     global current_frame
-    print("I'm a prophet %d" % (num))
+    #print("I'm a prophet %d" % (num))
     i = 1
     while True:
         pathlist = glob.glob("./cached_frame/*")
@@ -37,28 +37,28 @@ if __name__ == "__main__":
     shutil.rmtree('rendered_frame')
     os.mkdir('rendered_frame')
     window1 = threading.Thread(target=main,args=('window1',))
-    window2 = threading.Thread(target=main,args=('window2',))
+    #window2 = threading.Thread(target=main,args=('window2',))
     thread1 = threading.Thread(target=prophet,args=(1,))
     thread2 = threading.Thread(target=prophet,args=(2,))
     thread3 = threading.Thread(target=prophet,args=(3,))
     thread4 = threading.Thread(target=prophet,args=(4,))
     thread5 = threading.Thread(target=prophet,args=(5,))
-    #thread6 = threading.Thread(target=prophet,args=(6,))
-    #thread7 = threading.Thread(target=prophet,args=(7,))
-    #thread8 = threading.Thread(target=prophet,args=(8,))
-    #thread9 = threading.Thread(target=prophet,args=(9,))
+    thread6 = threading.Thread(target=prophet,args=(6,))
+    thread7 = threading.Thread(target=prophet,args=(7,))
+    thread8 = threading.Thread(target=prophet,args=(8,))
+    thread9 = threading.Thread(target=prophet,args=(9,))
 
     window1.start()
-    window2.start()
+    #window2.start()
     thread1.start()
     thread2.start()
     thread3.start()
     thread4.start()
     thread5.start()
-    #thread6.start()
-    #thread7.start()
-    #thread8.start()
-    #thread9.start()
+    thread6.start()
+    thread7.start()
+    thread8.start()
+    thread9.start()
 
     window1.join()
     print("ending")
