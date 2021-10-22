@@ -240,6 +240,7 @@ class Game:
         #print('mainloop')
         self.model.update()
         self.view.update(self.model)
+        self.update()
         self.controller.after(self.TICK, self.update)
     def prophet(self, num):
         for frame in range(10):
