@@ -47,7 +47,7 @@ class Paddle(Shape):
         self.x2 += adjust
 
 class Ball(Shape):
-    def __init__(self, x, y, size=10, dx=8, dy=8, color="red"):
+    def __init__(self, x, y, size=10, dx=2, dy=2, color="red"):
         super().__init__(x, y, size, size, center=True)
         self.dx = dx
         self.dy = dy
@@ -252,9 +252,7 @@ class Game:
         keys = []
         #print("現在のスレッドの数: " + str(threading.activeCount()))
         _model = copy.deepcopy(self.model)
-        #_view = copy.deepcopy(self.view)
-        #print(self.model)
-        #print('thread: '+str(num)+': '+str(_model))
+        print('thread: '+str(num)+': '+str(_model))
         for frame in range(self.PREDICT):
             #print(num)
             key = random.choice(KEYS)
@@ -266,11 +264,9 @@ class Game:
             else:
                 pass
             _model.update()
-            self.view.update(_model)
-            self.view.canvas.postscript(file='./cached_frame/'+str(num)+'_'+str(frame)+'.ps', colormode='color')
-            #_view.update(_model)
-            #_view.canvas.postscript(file='./cached_frame/'+str(num)+'_'+str(frame)+'.ps', colormode='color')
-            time.sleep(0.005)
+            #self.view.update(_model)
+            #self.view.canvas.postscript(file='./cached_frame/'+str(num)+'_'+str(frame)+'.ps', colormode='color')
+            #time.sleep(0.005)
 
 if __name__ == "__main__":
     Game('window', width=600, height=480).start()
