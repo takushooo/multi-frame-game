@@ -245,7 +245,7 @@ class Game:
     def prophet(self, num):
         for frame in range(10):
             #print(num)
-            #self.model.update()
+            self.model.update()
             #self.view.update(self.model)
             self.view.canvas.postscript(file='./cached_frame/'+str(num)+'_'+str(frame)+'.ps', colormode='color')
         #print("現在のスレッドの数: " + str(threading.activeCount()))
