@@ -1,9 +1,10 @@
 import tkinter as tk
 import time
 import threading
+import random
 import multiprocessing
 import os
-
+import copy
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -31,6 +32,12 @@ class Paddle(Shape):
     def left(self, event):
         self.x1 -= self.speed
         self.x2 -= self.speed
+    def _right(self):
+        self.x1 += self.speed
+        self.x2 += self.speed
+    def _left(self):
+        self.x1 -= self.speed
+        self.x2 -= self.speed
     def move(self):
         pass
     def limit(self, area):
@@ -40,7 +47,7 @@ class Paddle(Shape):
         self.x2 += adjust
 
 class Ball(Shape):
-    def __init__(self, x, y, size=10, dx=2, dy=2, color="red"):
+    def __init__(self, x, y, size=10, dx=8, dy=8, color="red"):
         super().__init__(x, y, size, size, center=True)
         self.dx = dx
         self.dy = dy
@@ -200,8 +207,9 @@ class GameView:
             self.text(*self.center, text=message, font=self.MESSAGE_FONT)
 
 class Game:
-    TICK = 20  # 更新間隔
-    def __init__(self, window,width, height):
+    TICK = 20  # 更新間隔display
+    PREDICT = 10
+    def __init__(self, window, width, height):
         self.controller = window = tk.Tk()
         self.model = GameModel(width, height)
         self.view = GameView(window, width, height)
@@ -212,46 +220,57 @@ class Game:
         self.controller.bind("f", self.model.paddle.right)
         self.controller.bind("s", self.model.paddle.left)
     def start(self):
-        self.update()
+        main = threading.Thread(target=self.update,daemon=True)
+        main.start()
         try:
             self.controller.mainloop()
         except KeyboardInterrupt:
             self.controller.quit()
     def update(self):
-        num = 9
+        num = 10
         threads = []
         try:
             if self.model.message:
                 input("Hit return key to end")
                 self.controller.quit()
             else:
+                self.model.update()
+                self.view.update(self.model)
+                #time.sleep(0.05)
                 for i in range(num):
-                    if i == 0:
-                        thread = threading.Thread(target=self.loop,args=(i,))
-                        threads.append(thread)
-                    else:
-                        thread = threading.Thread(target=self.prophet,args=(i,))
-                        threads.append(thread)
+                    thread = threading.Thread(target=self.prophet,args=(i,))
+                    threads.append(thread)
                 for thread in threads:
                     thread.start()
+                for thread in threads:
+                    thread.join()
+                self.update()
         except KeyboardInterrupt:
             self.controller.quit()
-    def loop(self, num):
-        #print('mainloop')
-        self.model.update()
-        self.view.update(self.model)
-        self.update()
-        self.controller.after(self.TICK, self.update)
     def prophet(self, num):
-        for frame in range(10):
-            #print(num)
-            self.model.update()
-            #self.view.update(self.model)
-            self.view.canvas.postscript(file='./cached_frame/'+str(num)+'_'+str(frame)+'.ps', colormode='color')
+        KEYS = ['f', 's', 'e']
+        keys = []
         #print("現在のスレッドの数: " + str(threading.activeCount()))
-
+        _model = copy.deepcopy(self.model)
+        #_view = copy.deepcopy(self.view)
+        #print(self.model)
+        #print('thread: '+str(num)+': '+str(_model))
+        for frame in range(self.PREDICT):
+            #print(num)
+            key = random.choice(KEYS)
+            keys.append(key)
+            if key == 'f':
+                _model.paddle._right()
+            elif key == 's':
+                _model.paddle._left()
+            else:
+                pass
+            _model.update()
+            self.view.update(_model)
+            self.view.canvas.postscript(file='./cached_frame/'+str(num)+'_'+str(frame)+'.ps', colormode='color')
+            #_view.update(_model)
+            #_view.canvas.postscript(file='./cached_frame/'+str(num)+'_'+str(frame)+'.ps', colormode='color')
+            time.sleep(0.005)
 
 if __name__ == "__main__":
-    global threads
-    threads = ['thread00', 'thread01', 'thread02']
     Game('window', width=600, height=480).start()
