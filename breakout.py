@@ -5,7 +5,9 @@ import random
 import multiprocessing
 import os
 import copy
+
 from PIL import Image
+from pyvirtualdisplay import Display
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -33,12 +35,14 @@ class Paddle(Shape):
     def left(self, event):
         self.x1 -= self.speed
         self.x2 -= self.speed
+    # 自動 ##
     def _right(self):
         self.x1 += self.speed
         self.x2 += self.speed
     def _left(self):
         self.x1 -= self.speed
         self.x2 -= self.speed
+    ########
     def move(self):
         pass
     def limit(self, area):
@@ -48,7 +52,7 @@ class Paddle(Shape):
         self.x2 += adjust
 
 class Ball(Shape):
-    def __init__(self, x, y, size=10, dx=2, dy=2, color="red"):
+    def __init__(self, x, y, size=10, dx=4, dy=4, color="red"):
         super().__init__(x, y, size, size, center=True)
         self.dx = dx
         self.dy = dy
@@ -207,14 +211,89 @@ class GameView:
         if message:
             self.text(*self.center, text=message, font=self.MESSAGE_FONT)
 
+class _GameModel:
+    def __init__(self, width, height):
+        self.paddle = Paddle(width // 2, height - 30)
+        self.ball = Ball(width // 3, height * 2 // 3)
+        self.blocks = Blocks(0, 40, width, 120)
+        self.wall = Wall(0, 0, width, height)
+        self.score = Score(width - 70, 20)
+        self.message = None
+    def update(self):
+        self.paddle.move()
+        self.paddle.limit(self.wall)
+        self.ball.move()
+        self.ball.limit(self.wall)
+        self.ball.bound(self.paddle)
+        point = self.blocks.break_and_bound(self.ball)
+        self.score.add(point)
+        self.over()
+        self.clear()
+    def over(self):
+        if self.wall.catch(self.ball):
+            self.message = "GAME OVER(T_T)"
+    def clear(self):
+        if self.blocks.are_wiped():
+            self.message = "GAME CLEAR(^0^)"
+
+class _GameView:
+    SCORE_FONT = ('FixedSys', 16)
+    MESSAGE_FONT = ('FixedSys', 40)
+    def __init__(self, window, width, height):
+        self.canvas = tk.Canvas(window, width=width, height=height)
+        self.center = (width // 2, height // 2)
+        window.title("ブロック崩し")
+        window.minsize(width, height)
+        window.maxsize(width, height)
+        self.rectangle = self.canvas.create_rectangle
+        self.oval = self.canvas.create_oval
+        self.text = self.canvas.create_text
+    def update(self, model):
+        self.ball(model.ball)
+        self.paddle(model.paddle)
+        self.blocks(model.blocks)
+        self.score(model.score)
+        self.message(model.message)
+        self.canvas.pack()
+    def delete(self, model):
+        self.canvas.delete(model.name)
+    def paddle(self, paddle):
+        self.delete(paddle)
+        self.rectangle(paddle.x1, paddle.y1, paddle.x2, paddle.y2,
+                       fill=paddle.color, tag=paddle.name)
+    def ball(self, ball):
+        self.delete(ball)
+        self.oval(ball.x1, ball.y1, ball.x2, ball.y2,
+                  fill=ball.color, tag=ball.name)
+    def block(self, block):
+        self.delete(block)
+        if block.exists:
+            self.rectangle(block.x1, block.y1, block.x2, block.y2,
+                           fill=block.color, tag=block.name)
+    def blocks(self, blocks):
+        for block in blocks:
+            self.block(block)
+    def score(self, score):
+        self.delete(score)
+        self.text(score.x, score.y, text=f"Score = {score}",
+                  font=self.SCORE_FONT, tag=score.name)
+    def message(self, message):
+        if message:
+            self.text(*self.center, text=message, font=self.MESSAGE_FONT)
+
 class Game:
     TICK = 20  # 更新間隔display
     PREDICT = 10
-    def __init__(self, window, width, height):
+    displays = []
+    def __init__(self, window, _window, width, height):
         self.controller = window = tk.Tk()
         self.model = GameModel(width, height)
         self.view = GameView(window, width, height)
         self.view.update(self.model)
+        self._controller = _window = tk.Tk()
+        self._model = _GameModel(width, height)
+        self._view = _GameView(_window, width, height)
+        self._view.update(self._model)
         self.readinput()
     def readinput(self):
         self.controller.bind("q", self.controller.quit)
@@ -226,9 +305,10 @@ class Game:
         try:
             self.controller.mainloop()
         except KeyboardInterrupt:
+            main.join()
             self.controller.quit()
     def update(self):
-        num = 10
+        num = 1
         threads = []
         try:
             if self.model.message:
@@ -237,19 +317,19 @@ class Game:
             else:
                 self.model.update()
                 self.view.update(self.model)
-                time.sleep(0.05)
                 for i in range(num):
                     thread = threading.Thread(target=self.prophet,args=(i,))
                     threads.append(thread)
                 for thread in threads:
                     thread.start()
+                time.sleep(0.05)
                 for thread in threads:
                     thread.join()
                 self.update()
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num):
-        KEYS = ['f', 's', 'e']
+        KEYS = ['s', 'd', 'f']
         keys = []
         #print("現在のスレッドの数: " + str(threading.activeCount()))
         _model = copy.deepcopy(self.model)
@@ -265,12 +345,13 @@ class Game:
             else:
                 pass
             _model.update()
-            #self.view.update(_model)
+            self._view.update(_model)
             src='./cached_frame/'+str(num).zfill(2)+'_'+str(frame)+'.ps'
-            self.view.canvas.postscript(file=src, colormode='color')
+            self._view.canvas.postscript(file=src, colormode='color')
             #dest='./rendered_frame/'+str(num).zfill(2)+'_'+str(frame)+'.png'
             #img = Image.open(src)
             #img.save(dest)
 
+
 if __name__ == "__main__":
-    Game('window', width=600, height=480).start()
+    Game('window', '_window',width=600, height=480).start()
