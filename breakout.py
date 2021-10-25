@@ -142,9 +142,9 @@ class Score:
         self.score += point
 
 class GameModel:
-    def __init__(self, width, height):
-        self.paddle = Paddle(width // 2, height - 30)
-        self.ball = Ball(width // 3, height * 2 // 3)
+    def __init__(self, width, height, tag):
+        self.paddle = Paddle(width // 2, height - 30, tag)
+        self.ball = Ball(width // 3, height * 2 // 3, tag)
         self.blocks = Blocks(0, 40, width, 120)
         self.wall = Wall(0, 0, width, height)
         self.score = Score(width - 70, 20)
@@ -172,7 +172,7 @@ class GameView:
     def __init__(self, window, width, height):
         self.canvas = tk.Canvas(window, width=width, height=height)
         self.center = (width // 2, height // 2)
-        window.title("ブロック崩し")
+        window.title('main')
         window.minsize(width, height)
         window.maxsize(width, height)
         self.rectangle = self.canvas.create_rectangle
@@ -211,40 +211,15 @@ class GameView:
         if message:
             self.text(*self.center, text=message, font=self.MESSAGE_FONT)
 
-class _GameModel:
-    def __init__(self, width, height):
-        self.paddle = Paddle(width // 2, height - 30)
-        self.ball = Ball(width // 3, height * 2 // 3)
-        self.blocks = Blocks(0, 40, width, 120)
-        self.wall = Wall(0, 0, width, height)
-        self.score = Score(width - 70, 20)
-        self.message = None
-    def update(self):
-        self.paddle.move()
-        self.paddle.limit(self.wall)
-        self.ball.move()
-        self.ball.limit(self.wall)
-        self.ball.bound(self.paddle)
-        point = self.blocks.break_and_bound(self.ball)
-        self.score.add(point)
-        self.over()
-        self.clear()
-    def over(self):
-        if self.wall.catch(self.ball):
-            self.message = "GAME OVER(T_T)"
-    def clear(self):
-        if self.blocks.are_wiped():
-            self.message = "GAME CLEAR(^0^)"
-
-class _GameView:
+class SubGameView:
     SCORE_FONT = ('FixedSys', 16)
     MESSAGE_FONT = ('FixedSys', 40)
-    def __init__(self, window, width, height):
-        self.canvas = tk.Canvas(window, width=width, height=height)
+    def __init__(self, sub_window, width, height):
+        self.canvas = tk.Canvas(sub_window, width=width, height=height)
         self.center = (width // 2, height // 2)
-        window.title("ブロック崩し")
-        window.minsize(width, height)
-        window.maxsize(width, height)
+        sub_window.title('sub')
+        sub_window.minsize(width, height)
+        sub_window.maxsize(width, height)
         self.rectangle = self.canvas.create_rectangle
         self.oval = self.canvas.create_oval
         self.text = self.canvas.create_text
@@ -282,31 +257,34 @@ class _GameView:
             self.text(*self.center, text=message, font=self.MESSAGE_FONT)
 
 class Game:
-    TICK = 20  # 更新間隔display
-    PREDICT = 10
+    TICK = 20
+    PREDICT = 5
     displays = []
-    def __init__(self, window, _window, width, height):
+    def __init__(self, window, sub_window, width, height):
         self.controller = window = tk.Tk()
         self.model = GameModel(width, height)
         self.view = GameView(window, width, height)
         self.view.update(self.model)
-        self._controller = _window = tk.Tk()
-        self._model = _GameModel(width, height)
-        self._view = _GameView(_window, width, height)
-        self._view.update(self._model)
+        self.subcontroller = sub_window = tk.Tk()
+        self.submodel = GameModel(width, height)
+        self.subview = SubGameView(sub_window, width, height)
+        self.subview.update(self.submodel)
         self.readinput()
     def readinput(self):
         self.controller.bind("q", self.controller.quit)
         self.controller.bind("f", self.model.paddle.right)
         self.controller.bind("s", self.model.paddle.left)
+        self.subcontroller.bind("q", self.controller.quit)
+        self.subcontroller.bind("f", self.model.paddle.right)
+        self.subcontroller.bind("s", self.model.paddle.left)
     def start(self):
-        main = threading.Thread(target=self.update,daemon=True)
-        main.start()
+        self.update()
         try:
             self.controller.mainloop()
+            self.subcontroller.mainloop()
         except KeyboardInterrupt:
-            main.join()
             self.controller.quit()
+            self.subcontroller.quit()
     def update(self):
         num = 1
         threads = []
@@ -314,40 +292,45 @@ class Game:
             if self.model.message:
                 input("Hit return key to end")
                 self.controller.quit()
+                self.subcontroller.quit()
             else:
                 self.model.update()
                 self.view.update(self.model)
+                self.submodel.update()
+                self.subview.update(self.model)
                 for i in range(num):
                     thread = threading.Thread(target=self.prophet,args=(i,))
                     threads.append(thread)
                 for thread in threads:
                     thread.start()
-                time.sleep(0.05)
                 for thread in threads:
                     thread.join()
-                self.update()
+                self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num):
+        print("現在のスレッドの数: " + str(threading.activeCount()))
         KEYS = ['s', 'd', 'f']
         keys = []
-        #print("現在のスレッドの数: " + str(threading.activeCount()))
-        _model = copy.deepcopy(self.model)
+        self.submodel = copy.deepcopy(self.model)
         #print('thread: '+str(num)+': '+str(_model))
         for frame in range(self.PREDICT):
             #print(num)
             key = random.choice(KEYS)
             keys.append(key)
             if key == 'f':
-                _model.paddle._right()
+                self.submodel.paddle._right()
             elif key == 's':
-                _model.paddle._left()
+                self.submodel.paddle._left()
             else:
                 pass
-            _model.update()
-            self._view.update(_model)
+            print('a')
+            self.submodel.update()
+            print('b')
+            self.subview.update(self.submodel)
+            print('c')
             src='./cached_frame/'+str(num).zfill(2)+'_'+str(frame)+'.ps'
-            self._view.canvas.postscript(file=src, colormode='color')
+            self.subview.canvas.postscript(file=src, colormode='color')
             #dest='./rendered_frame/'+str(num).zfill(2)+'_'+str(frame)+'.png'
             #img = Image.open(src)
             #img.save(dest)
