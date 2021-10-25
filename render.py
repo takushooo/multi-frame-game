@@ -26,9 +26,9 @@ def render(path):
     img.save(dest)
     os.remove(src)
 
-def main(name):
+def main(window, _window):
     global current_frame
-    breakout.Game(name, width=600, height=480).start()
+    breakout.Game(window, _window,width=600, height=480).start()
 
 
 if __name__ == "__main__":
@@ -36,8 +36,7 @@ if __name__ == "__main__":
     os.mkdir('cached_frame')
     shutil.rmtree('rendered_frame')
     os.mkdir('rendered_frame')
-    window1 = threading.Thread(target=main,args=('window1',))
-    #window2 = threading.Thread(target=main,args=('window2',))
+    window1 = threading.Thread(target=main,args=('window', '_window'))
     thread1 = threading.Thread(target=get_ps,args=(1,))
     thread2 = threading.Thread(target=get_ps,args=(2,))
     thread3 = threading.Thread(target=get_ps,args=(3,))

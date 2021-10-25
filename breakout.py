@@ -24,11 +24,11 @@ class Shape:
         return hit_x and hit_y
 
 class Paddle(Shape):
-    def __init__(self, x, y, width=45, height=8, speed=6, color="blue"):
+    def __init__(self, x, y, width=45, height=8, speed=6, color="blue", name='paddle'):
         super().__init__(x, y, width, height, center=True)
         self.speed = speed
         self.color = color
-        self.name = "paddle"
+        self.name = name
     def right(self, event):
         self.x1 += self.speed
         self.x2 += self.speed
@@ -52,12 +52,12 @@ class Paddle(Shape):
         self.x2 += adjust
 
 class Ball(Shape):
-    def __init__(self, x, y, size=10, dx=4, dy=4, color="red"):
+    def __init__(self, x, y, size=10, dx=4, dy=4, color="red", name='ball'):
         super().__init__(x, y, size, size, center=True)
         self.dx = dx
         self.dy = dy
         self.color = color
-        self.name = "ball"
+        self.name = name
     def move(self):
         self.x1 += self.dx
         self.y1 += self.dy
@@ -142,9 +142,9 @@ class Score:
         self.score += point
 
 class GameModel:
-    def __init__(self, width, height, tag):
-        self.paddle = Paddle(width // 2, height - 30, tag)
-        self.ball = Ball(width // 3, height * 2 // 3, tag)
+    def __init__(self, width, height):
+        self.paddle = Paddle(width // 2, height - 30, width=45, height=8, speed=6, color="blue")
+        self.ball = Ball(width // 3, height * 2 // 3, size=10, dx=4, dy=4, color="red")
         self.blocks = Blocks(0, 40, width, 120)
         self.wall = Wall(0, 0, width, height)
         self.score = Score(width - 70, 20)
@@ -258,8 +258,10 @@ class SubGameView:
 
 class Game:
     TICK = 20
-    PREDICT = 5
-    displays = []
+    THREADS= 5
+    PREDICTS = 5
+    threads = []
+    models = []
     def __init__(self, window, sub_window, width, height):
         self.controller = window = tk.Tk()
         self.model = GameModel(width, height)
@@ -286,54 +288,61 @@ class Game:
             self.controller.quit()
             self.subcontroller.quit()
     def update(self):
-        num = 1
-        threads = []
+        self.threads = []
+        self.models = []
         try:
             if self.model.message:
                 input("Hit return key to end")
                 self.controller.quit()
                 self.subcontroller.quit()
             else:
+                start = time.time()
                 self.model.update()
                 self.view.update(self.model)
-                self.submodel.update()
-                self.subview.update(self.model)
-                for i in range(num):
-                    thread = threading.Thread(target=self.prophet,args=(i,))
-                    threads.append(thread)
-                for thread in threads:
+                for i in range(self.THREADS):
+                    thread = threading.Thread(target=self.prophet,args=(i, ))
+                    self.threads.append(thread)
+                for thread in self.threads:
                     thread.start()
-                for thread in threads:
-                    thread.join()
+                for thread in self.threads:
+                    thread.join() #TICKで抜けれたほうがいい
+                for model in self.models:
+                    # thread内でviewを更新するとRunTimeErorrが発生するので一旦退避
+                    # スレッド数を増やすと処理待ちのキャッシュデータが増えて重くなる
+                    src='./cached_frame/'+str(model[0]).zfill(2)+'_'+str(model[1]).zfill(2)+'.ps'
+                    self.subview.update(model[2])
+                    self.subview.canvas.postscript(file=src, colormode='color')
                 self.controller.after(self.TICK, self.update)
+                end = time.time()
+                fps = 1/(end-start)
+                print(f'{fps:.1f} [fps]')
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num):
-        print("現在のスレッドの数: " + str(threading.activeCount()))
+        #print("現在のスレッドの数: " + str(threading.activeCount()))
         KEYS = ['s', 'd', 'f']
         keys = []
-        self.submodel = copy.deepcopy(self.model)
-        #print('thread: '+str(num)+': '+str(_model))
-        for frame in range(self.PREDICT):
+        tmpmodel = copy.deepcopy(self.model)
+        for frame in range(self.PREDICTS):
             #print(num)
             key = random.choice(KEYS)
             keys.append(key)
             if key == 'f':
-                self.submodel.paddle._right()
+                tmpmodel.paddle._right()
             elif key == 's':
-                self.submodel.paddle._left()
+                tmpmodel.paddle._left()
             else:
                 pass
-            print('a')
-            self.submodel.update()
-            print('b')
-            self.subview.update(self.submodel)
-            print('c')
-            src='./cached_frame/'+str(num).zfill(2)+'_'+str(frame)+'.ps'
-            self.subview.canvas.postscript(file=src, colormode='color')
-            #dest='./rendered_frame/'+str(num).zfill(2)+'_'+str(frame)+'.png'
-            #img = Image.open(src)
-            #img.save(dest)
+            try: ## 本来はここで画面の保存まで行きたい
+                self.models.append([num, frame, tmpmodel]) ## tmpmodelのオブジェクト情報をcache
+                #self.subview.update(self.submodel)
+                #src='./cached_frame/'+str(num).zfill(2)+'_'+str(frame).zfill(2)+'.ps'
+                #self.subview.canvas.postscript(file=src, colormode='color')
+                #dest='./rendered_frame/'+str(num).zfill(2)+'_'+str(frame)+'.png'
+                #img = Image.open(src)
+                #img.save(dest)
+            except:
+                pass
 
 
 if __name__ == "__main__":
