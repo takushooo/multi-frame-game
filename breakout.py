@@ -5,6 +5,7 @@ import random
 import multiprocessing
 import os
 import copy
+from PIL import Image
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -236,7 +237,7 @@ class Game:
             else:
                 self.model.update()
                 self.view.update(self.model)
-                #time.sleep(0.05)
+                time.sleep(0.05)
                 for i in range(num):
                     thread = threading.Thread(target=self.prophet,args=(i,))
                     threads.append(thread)
@@ -252,7 +253,7 @@ class Game:
         keys = []
         #print("現在のスレッドの数: " + str(threading.activeCount()))
         _model = copy.deepcopy(self.model)
-        print('thread: '+str(num)+': '+str(_model))
+        #print('thread: '+str(num)+': '+str(_model))
         for frame in range(self.PREDICT):
             #print(num)
             key = random.choice(KEYS)
@@ -265,8 +266,11 @@ class Game:
                 pass
             _model.update()
             #self.view.update(_model)
-            #self.view.canvas.postscript(file='./cached_frame/'+str(num)+'_'+str(frame)+'.ps', colormode='color')
-            #time.sleep(0.005)
+            src='./cached_frame/'+str(num).zfill(2)+'_'+str(frame)+'.ps'
+            self.view.canvas.postscript(file=src, colormode='color')
+            #dest='./rendered_frame/'+str(num).zfill(2)+'_'+str(frame)+'.png'
+            #img = Image.open(src)
+            #img.save(dest)
 
 if __name__ == "__main__":
     Game('window', width=600, height=480).start()
