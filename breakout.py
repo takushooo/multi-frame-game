@@ -2,9 +2,9 @@ import tkinter as tk
 import time
 import threading
 import random
-import multiprocessing
-import os
 import copy
+import os
+import shutil
 
 from PIL import Image
 from pyvirtualdisplay import Display
@@ -211,7 +211,7 @@ class GameView:
         if message:
             self.text(*self.center, text=message, font=self.MESSAGE_FONT)
 
-class SubGameView:
+class SubGameView: ## 一時描画用画面
     SCORE_FONT = ('FixedSys', 16)
     MESSAGE_FONT = ('FixedSys', 40)
     def __init__(self, sub_window, width, height):
@@ -258,27 +258,34 @@ class SubGameView:
 
 class Game:
     TICK = 20
-    THREADS= 5
-    PREDICTS = 5
+    THREADS= 10
+    PREDICTS = 10
     threads = []
-    models = []
+    cachemodels = []
+    compensation = 0
     def __init__(self, window, sub_window, width, height):
+        ## main ###
         self.controller = window = tk.Tk()
         self.model = GameModel(width, height)
         self.view = GameView(window, width, height)
         self.view.update(self.model)
+        ## sub ####
         self.subcontroller = sub_window = tk.Tk()
         self.submodel = GameModel(width, height)
         self.subview = SubGameView(sub_window, width, height)
         self.subview.update(self.submodel)
+        ###########
         self.readinput()
     def readinput(self):
+        ## main ###
         self.controller.bind("q", self.controller.quit)
         self.controller.bind("f", self.model.paddle.right)
         self.controller.bind("s", self.model.paddle.left)
+        ## sub ####
         self.subcontroller.bind("q", self.controller.quit)
         self.subcontroller.bind("f", self.model.paddle.right)
         self.subcontroller.bind("s", self.model.paddle.left)
+        ###########
     def start(self):
         self.update()
         try:
@@ -289,14 +296,14 @@ class Game:
             self.subcontroller.quit()
     def update(self):
         self.threads = []
-        self.models = []
+        self.cachemodels = []
+        start = time.time()
         try:
             if self.model.message:
                 input("Hit return key to end")
                 self.controller.quit()
                 self.subcontroller.quit()
             else:
-                start = time.time()
                 self.model.update()
                 self.view.update(self.model)
                 for i in range(self.THREADS):
@@ -304,18 +311,23 @@ class Game:
                     self.threads.append(thread)
                 for thread in self.threads:
                     thread.start()
-                for thread in self.threads:
-                    thread.join() #TICKで抜けれたほうがいい
-                for model in self.models:
-                    # thread内でviewを更新するとRunTimeErorrが発生するので一旦退避
+                self.cachemodels = sorted(self.cachemodels,key=lambda x:(x[2])) # フレーム順
+                for model in self.cachemodels:
+                    # thread内でviewを更新するとRunTimeErorrが発生するので退避中
                     # スレッド数を増やすと処理待ちのキャッシュデータが増えて重くなる
-                    src='./cached_frame/'+str(model[0]).zfill(2)+'_'+str(model[1]).zfill(2)+'.ps'
-                    self.subview.update(model[2])
+                    # 50msで13枚(再描画->保存)くらいが限界
+                    src='./cached_frame/'+str(model[1]).zfill(2)+'_'+str(model[2]).zfill(2)+'.ps'
+                    self.subview.update(model[3])
                     self.subview.canvas.postscript(file=src, colormode='color')
-                self.controller.after(self.TICK, self.update)
+                    check = time.time()
+                    if check-start>1/self.TICK-self.compensation: ## 20fpsで保存切り上げ
+                        break
+                ## 補正
                 end = time.time()
+                self.compensation = end-check
                 fps = 1/(end-start)
                 print(f'{fps:.1f} [fps]')
+                self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num):
@@ -334,9 +346,10 @@ class Game:
             else:
                 pass
             try: ## 本来はここで画面の保存まで行きたい
-                self.models.append([num, frame, tmpmodel]) ## tmpmodelのオブジェクト情報をcache
+                self.cachemodels.append([key, num, frame, tmpmodel])
                 #self.subview.update(self.submodel)
-                #src='./cached_frame/'+str(num).zfill(2)+'_'+str(frame).zfill(2)+'.ps'
+                src='./cached_frame/'+str(num).zfill(2)+'_'+str(frame).zfill(2)+'.ps'
+                #print(src)
                 #self.subview.canvas.postscript(file=src, colormode='color')
                 #dest='./rendered_frame/'+str(num).zfill(2)+'_'+str(frame)+'.png'
                 #img = Image.open(src)
@@ -344,6 +357,10 @@ class Game:
             except:
                 pass
 
-
 if __name__ == "__main__":
+    try:
+        shutil.rmtree('cached_frame')
+    except:
+        pass
+    os.mkdir('cached_frame')
     Game('window', '_window',width=600, height=480).start()

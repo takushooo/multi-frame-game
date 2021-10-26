@@ -1,10 +1,11 @@
 import time
 import threading
-import breakout
 from PIL import Image
 import os
 import glob
 import shutil
+
+import breakout
 
 def get_ps(num):
     global current_frame
