@@ -5,6 +5,7 @@ import random
 import copy
 import os
 import shutil
+import tracemalloc
 
 from PIL import Image
 from pyvirtualdisplay import Display
@@ -263,6 +264,8 @@ class Game:
     threads = []
     cachemodels = []
     compensation = 0
+
+
     def __init__(self, window, sub_window, width, height):
         ## main ###
         self.controller = window = tk.Tk()
@@ -287,6 +290,7 @@ class Game:
         self.subcontroller.bind("s", self.model.paddle.left)
         ###########
     def start(self):
+        tracemalloc.start()
         self.update()
         try:
             self.controller.mainloop()
@@ -312,6 +316,7 @@ class Game:
                 for thread in self.threads:
                     thread.start()
                 self.cachemodels = sorted(self.cachemodels,key=lambda x:(x[2])) # フレーム順
+                self.log_memory()
                 for model in self.cachemodels:
                     # thread内でviewを更新するとRunTimeErorrが発生するので退避中
                     # スレッド数を増やすと処理待ちのキャッシュデータが増えて重くなる
@@ -326,7 +331,7 @@ class Game:
                 end = time.time()
                 self.compensation = end-check
                 fps = 1/(end-start)
-                print(f'{fps:.1f} [fps]')
+                #print(f'{fps:.1f} [fps]')
                 self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
@@ -356,6 +361,19 @@ class Game:
                 #img.save(dest)
             except:
                 pass
+
+    def format_bytes(self, size): ## 使用メモリ計測
+        power = 2 ** 10  # 2**10 = 1024
+        n = 0
+        power_labels = ['B', 'KB', 'MB', 'GB', 'TB']
+        while size > power and n <= len(power_labels):
+            size /= power
+            n += 1
+        return 'current used memory: {:.3f} {}'.format(size, power_labels[n])
+    def log_memory(self):
+        snapshot = tracemalloc.take_snapshot()
+        size = sum([stat.size for stat in snapshot.statistics('filename')])
+        print(self.format_bytes(size))
 
 if __name__ == "__main__":
     try:
