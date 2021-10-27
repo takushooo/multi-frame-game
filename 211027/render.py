@@ -15,7 +15,7 @@ def get_ps(num):
         pathlist = glob.glob("./cached_frame/*")
         if len(pathlist) > 0:
             try:
-                print(len(pathlist))
+                #print(len(pathlist))
                 render(pathlist[num-1])
             except:
                 pass
@@ -33,9 +33,15 @@ def main(window, _window):
 
 
 if __name__ == "__main__":
-    shutil.rmtree('cached_frame')
+    try:
+        shutil.rmtree('cached_frame')
+    except:
+        pass
     os.mkdir('cached_frame')
-    shutil.rmtree('rendered_frame')
+    try:
+        shutil.rmtree('rendered_frame')
+    except:
+        pass
     os.mkdir('rendered_frame')
     window1 = threading.Thread(target=main,args=('window', '_window'))
     thread1 = threading.Thread(target=get_ps,args=(1,))
