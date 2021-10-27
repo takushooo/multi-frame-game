@@ -1,4 +1,5 @@
 import tkinter as tk
+import tracemalloc
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -221,8 +222,23 @@ class Game:
                 self.model.update()
                 self.view.update(self.model)
                 self.controller.after(self.TICK, self.update)
+                self.log_memory()
         except KeyboardInterrupt:
             self.controller.quit()
 
+    def format_bytes(self, size): ## 使用メモリ計測
+        power = 2 ** 10  # 2**10 = 1024
+        n = 0
+        power_labels = ['B', 'KB', 'MB', 'GB', 'TB']
+        while size > power and n <= len(power_labels):
+            size /= power
+            n += 1
+        return 'current used memory: {:.3f} {}'.format(size, power_labels[n])
+    def log_memory(self):
+        snapshot = tracemalloc.take_snapshot()
+        size = sum([stat.size for stat in snapshot.statistics('filename')])
+        print(self.format_bytes(size))
+
 if __name__ == "__main__":
+    tracemalloc.start()
     Game(width=600, height=480).start()

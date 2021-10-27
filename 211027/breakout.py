@@ -290,7 +290,6 @@ class Game:
         self.subcontroller.bind("s", self.model.paddle.left)
         ###########
     def start(self):
-        tracemalloc.start()
         self.update()
         try:
             self.controller.mainloop()
@@ -315,8 +314,9 @@ class Game:
                     self.threads.append(thread)
                 for thread in self.threads:
                     thread.start()
+                for thread in self.threads:
+                    thread.join()
                 self.cachemodels = sorted(self.cachemodels,key=lambda x:(x[2])) # フレーム順
-                self.log_memory()
                 for model in self.cachemodels:
                     # thread内でviewを更新するとRunTimeErorrが発生するので退避中
                     # スレッド数を増やすと処理待ちのキャッシュデータが増えて重くなる
@@ -341,6 +341,8 @@ class Game:
         keys = []
         tmpmodel = copy.deepcopy(self.model)
         for frame in range(self.PREDICTS):
+            if num == 9 and frame == 9:
+                self.log_memory()
             #print(num)
             key = random.choice(KEYS)
             keys.append(key)
@@ -381,4 +383,5 @@ if __name__ == "__main__":
     except:
         pass
     os.mkdir('cached_frame')
+    tracemalloc.start()
     Game('window', '_window',width=600, height=480).start()
