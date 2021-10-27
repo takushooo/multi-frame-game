@@ -1,5 +1,6 @@
 import tkinter as tk
 import tracemalloc
+import time
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -36,7 +37,7 @@ class Paddle(Shape):
         self.x2 += adjust
 
 class Ball(Shape):
-    def __init__(self, x, y, size=10, dx=2, dy=2, color="red"):
+    def __init__(self, x, y, size=10, dx=4, dy=4, color="red"):
         super().__init__(x, y, size, size, center=True)
         self.dx = dx
         self.dy = dy
@@ -196,7 +197,7 @@ class GameView:
             self.text(*self.center, text=message, font=self.MESSAGE_FONT)
 
 class Game:
-    TICK = 20  # 更新間隔
+    TICK = 50  # 更新間隔
     def __init__(self, width, height):
         self.controller = window = tk.Tk()
         self.model = GameModel(width, height)
@@ -214,6 +215,7 @@ class Game:
         except KeyboardInterrupt:
             self.controller.quit()
     def update(self):
+        start = time.time()
         try:
             if self.model.message:
                 input("Hit return key to end")
@@ -222,7 +224,7 @@ class Game:
                 self.model.update()
                 self.view.update(self.model)
                 self.controller.after(self.TICK, self.update)
-                self.log_memory()
+                self.controller.after(self.TICK, self.log_memory)
         except KeyboardInterrupt:
             self.controller.quit()
 
@@ -233,7 +235,8 @@ class Game:
         while size > power and n <= len(power_labels):
             size /= power
             n += 1
-        return 'current used memory: {:.3f} {}'.format(size, power_labels[n])
+        #return 'current used memory: {:.3f} {}'.format(size, power_labels[n])
+        return '{:.3f}'.format(size)
     def log_memory(self):
         snapshot = tracemalloc.take_snapshot()
         size = sum([stat.size for stat in snapshot.statistics('filename')])

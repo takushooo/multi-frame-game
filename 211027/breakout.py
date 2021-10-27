@@ -258,7 +258,7 @@ class SubGameView: ## 一時描画用画面
             self.text(*self.center, text=message, font=self.MESSAGE_FONT)
 
 class Game:
-    TICK = 20
+    TICK = 50
     THREADS= 10
     PREDICTS = 10
     threads = []
@@ -325,7 +325,7 @@ class Game:
                     self.subview.update(model[3])
                     self.subview.canvas.postscript(file=src, colormode='color')
                     check = time.time()
-                    if check-start>1/self.TICK-self.compensation: ## 20fpsで保存切り上げ
+                    if check-start>self.TICK/1000-self.compensation: ## 20fpsで保存切り上げ
                         break
                 ## 補正
                 end = time.time()
@@ -341,8 +341,8 @@ class Game:
         keys = []
         tmpmodel = copy.deepcopy(self.model)
         for frame in range(self.PREDICTS):
-            if num == 9 and frame == 9:
-                self.log_memory()
+            #if num == 9 and frame == 9:
+            #    self.log_memory()
             #print(num)
             key = random.choice(KEYS)
             keys.append(key)

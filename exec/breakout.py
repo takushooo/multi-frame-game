@@ -258,7 +258,7 @@ class SubGameView: ## 一時描画用画面
             self.text(*self.center, text=message, font=self.MESSAGE_FONT)
 
 class Game:
-    TICK = 20
+    TICK = 50
     THREADS= 10
     PREDICTS = 10
     threads = []
@@ -325,14 +325,15 @@ class Game:
                     self.subview.update(model[3])
                     self.subview.canvas.postscript(file=src, colormode='color')
                     check = time.time()
-                    if check-start>1/self.TICK-self.compensation: ## 20fpsで保存切り上げ
+                    if check-start>self.TICK/1000-self.compensation: ## 20fpsで保存切り上げ
                         break
                 ## 補正
                 end = time.time()
-                self.compensation = end-check
+                #self.compensation = end-check
                 fps = 1/(end-start)
                 #print(f'{fps:.1f} [fps]')
                 self.controller.after(self.TICK, self.update)
+                self.controller.after(self.TICK, self.log_memory)
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num):
@@ -341,8 +342,6 @@ class Game:
         keys = []
         tmpmodel = copy.deepcopy(self.model)
         for frame in range(self.PREDICTS):
-            if num == 9 and frame == 9:
-                self.log_memory()
             #print(num)
             key = random.choice(KEYS)
             keys.append(key)
@@ -372,6 +371,7 @@ class Game:
             size /= power
             n += 1
         return 'current used memory: {:.3f} {}'.format(size, power_labels[n])
+        #return '{:.3f}'.format(size)
     def log_memory(self):
         snapshot = tracemalloc.take_snapshot()
         size = sum([stat.size for stat in snapshot.statistics('filename')])
