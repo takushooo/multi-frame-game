@@ -29,8 +29,8 @@ plt.yticks(np.arange(0, 500, step=100))
 plt.xlabel('frame')
 plt.ylabel('memory usage [KB]')
 
-plt.plot(x1, y1, color='blue', linestyle="dashdot", label="original")
-plt.plot(x2, y2, color='red', linestyle="dashed", label="proposed")
+plt.plot(x1, y1, color='blue', linestyle="dashed", label="original")
+plt.plot(x2, y2, color='red', linestyle="dotted", label="proposed")
 
 plt.legend(loc='lower right')
 plt.grid()
