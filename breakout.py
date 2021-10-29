@@ -1,4 +1,5 @@
 import tkinter as tk
+from PIL import Image, ImageDraw, ImageFont, ImageTk
 import time
 import threading
 import random
@@ -7,8 +8,6 @@ import os
 import shutil
 import tracemalloc
 
-from PIL import Image, ImageDraw
-from pyvirtualdisplay import Display
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -25,11 +24,11 @@ class Shape:
         return hit_x and hit_y
 
 class Paddle(Shape):
-    def __init__(self, x, y, width=45, height=8, speed=6, color='blue', name='paddle'):
+    def __init__(self, x, y, width=45, height=8, speed=6, color='blue'):
         super().__init__(x, y, width, height, center=True)
         self.speed = speed
         self.color = color
-        self.name = name
+        self.name = 'paddle'
     def right(self, event):
         self.x1 += self.speed
         self.x2 += self.speed
@@ -53,12 +52,12 @@ class Paddle(Shape):
         self.x2 += adjust
 
 class Ball(Shape):
-    def __init__(self, x, y, size=10, dx=4, dy=4, color='red', name='ball'):
+    def __init__(self, x, y, size=10, dx=4, dy=4, color='red'):
         super().__init__(x, y, size, size, center=True)
         self.dx = dx
         self.dy = dy
         self.color = color
-        self.name = name
+        self.name = 'ball'
     def move(self):
         self.x1 += self.dx
         self.y1 += self.dy
@@ -84,12 +83,12 @@ class Ball(Shape):
 
 class Block(Shape):
     def __init__(self, x, y, width, height, gap_x=0, gap_y=0, center=False,
-                 color="orange", point=1):
+                 color='orange', point=1):
         super().__init__(x + gap_x, y + gap_y,
                          width - gap_x * 2, height - gap_y * 2, center=center)
         self.point = point
         self.color = color
-        self.name = f"block{x}.{y}"
+        self.name = f'block{x}.{y}'
         self.exists = True
     def break_and_bound(self, target):
         if self.exists and target.bound(self):
@@ -106,8 +105,8 @@ class BlockRow:
         self.point = point
 
 class Blocks:
-    #ROWS = [BlockRow("orange", 1)] * 3
-    ROWS = BlockRow("cyan", 10), BlockRow("yellow", 20), BlockRow("orange", 30)
+    #ROWS = [BlockRow('orange', 1)] * 3
+    ROWS = BlockRow('cyan', 10), BlockRow('yellow', 20), BlockRow('orange', 30)
     def __init__(self, x, y, width, height, columns=12, rows=None):
         rows = (rows or self.ROWS)[::-1]
         w = width // columns
@@ -131,24 +130,24 @@ class Wall(Shape):
     def catch(self, target):
         return target.y2 >= self.catch_line
 
-#class Score:
-#    def __init__(self, x, y):
-#        self.x = x
-#        self.y = y
-#        self.score = 0
-#        self.name = "score"
-#    def __str__(self):
-#        return str(self.score)
-#    def add(self, point):
-#        self.score += point
+class Score:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+        self.score = 0
+        self.name = 'score'
+    def __str__(self):
+        return str(self.score)
+    def add(self, point):
+        self.score += point
 
 class GameModel:
     def __init__(self, width, height):
-        self.paddle = Paddle(width // 2, height - 30, width=45, height=8, speed=6, color='blue')
-        self.ball = Ball(width // 3, height * 2 // 3, size=10, dx=4, dy=4, color='red')
+        self.paddle = Paddle(width // 2, height - 30)
+        self.ball = Ball(width // 3, height * 2 // 3)
         self.blocks = Blocks(0, 40, width, 120)
         self.wall = Wall(0, 0, width, height)
-        #self.score = Score(width - 70, 20)
+        self.score = Score(width - 0, 20)
         self.message = None
     def update(self):
         self.paddle.move()
@@ -157,71 +156,156 @@ class GameModel:
         self.ball.limit(self.wall)
         self.ball.bound(self.paddle)
         point = self.blocks.break_and_bound(self.ball)
-        #self.score.add(point)
+        self.score.add(point)
         self.over()
         self.clear()
     def over(self):
         if self.wall.catch(self.ball):
-            self.message = "GAME OVER(T_T)"
+            self.message = 'GAME OVER(T_T)'
     def clear(self):
         if self.blocks.are_wiped():
-            self.message = "GAME CLEAR(^0^)"
+            self.message = 'GAME CLEAR(^0^)'
 
 class GameView:
-    SCORE_FONT = ('FixedSys', 16)
-    MESSAGE_FONT = ('FixedSys', 40)
+    SCORE_FONT = ImageFont.truetype('arial.ttf', 16)
+    MESSAGE_FONT = ImageFont.truetype('arial.ttf', 40)
     def __init__(self, window, width, height):
         self.canvas = tk.Canvas(window, width=width, height=height)
+        self.center = (width // 2, height // 2)
         self.im = Image.new('RGB', (width, height), (128, 128, 128))
         self.draw = ImageDraw.Draw(self.im)
-        self.center = (width // 2, height // 2)
-        window.title('main')
+        window.title('controller')
         window.minsize(width, height)
         window.maxsize(width, height)
         self.rectangle = self.draw.rectangle
         self.ellipse = self.draw.ellipse
         self.text = self.draw.text
     def update(self, model):
+        global main_count
+        self.delete()
         self.ball(model.ball)
         self.paddle(model.paddle)
         self.blocks(model.blocks)
-        #self.score(model.score)
+        self.score(model.score)
         self.message(model.message)
-        self.canvas.pack()
-    def delete(self, model):
-        self.canvas.delete(model.name)
+        filepath = './dst/'+str(main_count)
+        filename = filepath+'/main.png'
+        try:
+            os.mkdir(filepath)
+        except:
+            pass
+        self.im.save(filename)
+        #self.canvas.pack()
+        #self.pil_to_tk(img)
+    def delete(self):
+        self.im = Image.new('RGB', (600, 480), (128, 128, 128))
+        self.draw = ImageDraw.Draw(self.im)
+        self.rectangle = self.draw.rectangle
+        self.ellipse = self.draw.ellipse
+        self.text = self.draw.text
     def paddle(self, paddle):
-        self.delete(paddle)
         self.rectangle((paddle.x1, paddle.y1, paddle.x2, paddle.y2),
                        fill=paddle.color)
     def ball(self, ball):
-        self.delete(ball)
         self.ellipse((ball.x1, ball.y1, ball.x2, ball.y2),
                   fill=ball.color)
     def block(self, block):
-        self.delete(block)
         if block.exists:
             self.rectangle((block.x1, block.y1, block.x2, block.y2),
                            fill=block.color)
     def blocks(self, blocks):
         for block in blocks:
             self.block(block)
-    #def score(self, score):
-    #    self.delete(score)
-    #    self.text((score.x, score.y), text=f"Score = {score}",
-    #              font=self.SCORE_FONT)
+    def score(self, score):
+        self.text((score.x, score.y), f'Score = {score}',
+                  font=self.SCORE_FONT)
     def message(self, message):
         if message:
-            self.text(*self.center, text=message, font=self.MESSAGE_FONT)
+            self.text((130, 220), f'{message}', (0, 0, 0), self.MESSAGE_FONT)
+    def pil_to_tk(self, pil_image):
+        # Tkinter画像オブジェクトをPIL画像オブジェクトから生成
+        tk_image = ImageTk.PhotoImage(pil_image)
+        self.canvas.create_image(
+            tk_image.width() // 2,
+            tk_image.height() // 2,
+            image=tk_image
+        )
+
+class SubGameView:
+    SCORE_FONT = ImageFont.truetype('arial.ttf', 16)
+    MESSAGE_FONT = ImageFont.truetype('arial.ttf', 40)
+    def __init__(self, sub_window, width, height):
+        self.canvas = tk.Canvas(sub_window, width=50, height=50)
+        self.center = (width // 2, height // 2)
+        self.im = Image.new('RGB', (width, height), (128, 128, 128))
+        self.draw = ImageDraw.Draw(self.im)
+        sub_window.title('sub')
+        sub_window.minsize(width, height)
+        sub_window.maxsize(width, height)
+        self.rectangle = self.draw.rectangle
+        self.ellipse = self.draw.ellipse
+        self.text = self.draw.text
+    def update(self, model, num, frame):
+        global main_count
+        self.delete()
+        self.ball(model.ball)
+        self.paddle(model.paddle)
+        self.blocks(model.blocks)
+        self.score(model.score)
+        self.message(model.message)
+        filepath = './dst/'+str(main_count+frame)
+        try:
+            os.mkdir(filepath)
+        except:
+            pass
+        filename=filepath+'/sub'+str(num)+'.png'
+        self.im.save(filename)
+        #self.canvas.pack()
+        #self.pil_to_tk(img)
+    def delete(self):
+        self.im = Image.new('RGB', (600, 480), (128, 128, 128))
+        self.draw = ImageDraw.Draw(self.im)
+        self.rectangle = self.draw.rectangle
+        self.ellipse = self.draw.ellipse
+        self.text = self.draw.text
+    def paddle(self, paddle):
+        self.rectangle((paddle.x1, paddle.y1, paddle.x2, paddle.y2),
+                       fill=paddle.color)
+    def ball(self, ball):
+        self.ellipse((ball.x1, ball.y1, ball.x2, ball.y2),
+                  fill=ball.color)
+    def block(self, block):
+        if block.exists:
+            self.rectangle((block.x1, block.y1, block.x2, block.y2),
+                           fill=block.color)
+    def blocks(self, blocks):
+        for block in blocks:
+            self.block(block)
+    def score(self, score):
+        self.text((score.x, score.y), f'Score = {score}',
+                  font=self.SCORE_FONT)
+    def message(self, message):
+        if message:
+            self.text((130, 220), f'{message}', (0, 0, 0), self.MESSAGE_FONT)
+    def pil_to_tk(self, pil_image):
+        # Tkinter画像オブジェクトをPIL画像オブジェクトから生成
+        tk_image = ImageTk.PhotoImage(pil_image)
+        self.canvas.create_image(
+            tk_image.width() // 2,
+            tk_image.height() // 2,
+            image=tk_image
+        )
 
 class Game:
-    TICK = 20
+    global main_count
+
+    TICK = 50
     THREADS= 10
     PREDICTS = 10
     threads = []
     cachemodels = []
     compensation = 0
-
+    main_count=0
 
     def __init__(self, window, sub_window, width, height):
         ## main ###
@@ -233,21 +317,20 @@ class Game:
         self.subcontroller = sub_window = tk.Tk()
         self.submodel = GameModel(width, height)
         self.subview = SubGameView(sub_window, width, height)
-        self.subview.update(self.submodel)
+        self.subview.update(self.submodel, 0, 0)
         ###########
         self.readinput()
     def readinput(self):
         ## main ###
-        self.controller.bind("q", self.controller.quit)
-        self.controller.bind("f", self.model.paddle.right)
-        self.controller.bind("s", self.model.paddle.left)
+        self.controller.bind('q', self.controller.quit)
+        self.controller.bind('f', self.model.paddle.right)
+        self.controller.bind('s', self.model.paddle.left)
         ## sub ####
-        self.subcontroller.bind("q", self.controller.quit)
-        self.subcontroller.bind("f", self.model.paddle.right)
-        self.subcontroller.bind("s", self.model.paddle.left)
+        self.subcontroller.bind('q', self.controller.quit)
+        self.subcontroller.bind('f', self.model.paddle.right)
+        self.subcontroller.bind('s', self.model.paddle.left)
         ###########
     def start(self):
-        tracemalloc.start()
         self.update()
         try:
             self.controller.mainloop()
@@ -256,15 +339,17 @@ class Game:
             self.controller.quit()
             self.subcontroller.quit()
     def update(self):
+        global main_count
         self.threads = []
         self.cachemodels = []
         start = time.time()
         try:
             if self.model.message:
-                input("Hit return key to end")
+                input('Hit return key to end')
                 self.controller.quit()
                 self.subcontroller.quit()
             else:
+                main_count+=1
                 self.model.update()
                 self.view.update(self.model)
                 for i in range(self.THREADS):
@@ -272,28 +357,19 @@ class Game:
                     self.threads.append(thread)
                 for thread in self.threads:
                     thread.start()
-                self.cachemodels = sorted(self.cachemodels,key=lambda x:(x[2])) # フレーム順
-                self.log_memory()
-                #for model in self.cachemodels:
-                #    # thread内でviewを更新するとRunTimeErorrが発生するので退避中
-                #    # スレッド数を増やすと処理待ちのキャッシュデータが増えて重くなる
-                #    # 50msで13枚(再描画->保存)くらいが限界
-                #    src='./cached_frame/'+str(model[1]).zfill(2)+'_'+str(model[2]).zfill(2)+'.ps'
-                #    self.subview.update(model[3])
-                #    self.subview.canvas.postscript(file=src, colormode='color')
-                #    check = time.time()
-                #    if check-start>1/self.TICK-self.compensation: ## 20fpsで保存切り上げ
-                #        break
+                for thread in self.threads:
+                    thread.join()
                 ## 補正
                 end = time.time()
                 #self.compensation = end-check
                 fps = 1/(end-start)
                 #print(f'{fps:.1f} [fps]')
                 self.controller.after(self.TICK, self.update)
+                #self.controller.after(self.TICK, self.log_memory)
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num):
-        #print("現在のスレッドの数: " + str(threading.activeCount()))
+        #print('現在のスレッドの数: ' + str(threading.activeCount()))
         KEYS = ['s', 'd', 'f']
         keys = []
         tmpmodel = copy.deepcopy(self.model)
@@ -307,16 +383,8 @@ class Game:
                 tmpmodel.paddle._left()
             else:
                 pass
-            try: ## 本来はここで画面の保存まで行きたい
-                self.cachemodels.append([key, num, frame, tmpmodel])
-                #self.subview.update(self.submodel)
-                src='./cached_frame/'+str(num).zfill(2)+'_'+str(frame).zfill(2)+'.png'
-                self.subview.im.save(src)
-                #print(src)
-                #self.subview.canvas.postscript(file=src, colormode='color')
-                #dest='./rendered_frame/'+str(num).zfill(2)+'_'+str(frame)+'.png'
-                #img = Image.open(src)
-                #img.save(dest)
+            try:
+                self.subview.update(tmpmodel, num, frame)
             except:
                 pass
 
@@ -333,10 +401,11 @@ class Game:
         size = sum([stat.size for stat in snapshot.statistics('filename')])
         print(self.format_bytes(size))
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     try:
-        shutil.rmtree('cached_frame')
+        shutil.rmtree('dst')
     except:
         pass
-    os.mkdir('cached_frame')
+    os.mkdir('dst')
+    tracemalloc.start()
     Game('window', '_window',width=600, height=480).start()

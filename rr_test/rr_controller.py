@@ -176,7 +176,8 @@ class GameView:
         self.blocks(model.blocks)
         self.score(model.score)
         self.message(model.message)
-        self.im.save('./dst/tmp'+str(count)+'.png')
+        filename='./dst/tmp'+str(count)+'.png'
+        self.im.save(filename)
         count+=1
         #self.canvas.pack()
         #self.pil_to_tk(img)
