@@ -365,7 +365,7 @@ class Game:
                 fps = 1/(end-start)
                 #print(f'{fps:.1f} [fps]')
                 self.controller.after(self.TICK, self.update)
-                self.controller.after(self.TICK, self.log_memory)
+                #self.controller.after(self.TICK, self.log_memory)
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num):
