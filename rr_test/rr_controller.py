@@ -1,5 +1,7 @@
 import tkinter as tk
-from PIL import Image, ImageDraw, ImageTk
+from PIL import Image, ImageDraw, ImageFont, ImageTk
+import os
+import shutil
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -114,16 +116,16 @@ class Wall(Shape):
     def catch(self, target):
         return target.y2 >= self.catch_line
 
-#class Score:
-#    def __init__(self, x, y):
-#        self.x = x
-#        self.y = y
-#        self.score = 0
-#        self.name = "score"
-#    def __str__(self):
-#        return str(self.score)
-#    def add(self, point):
-#        self.score += point
+class Score:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+        self.score = 0
+        self.name = "score"
+    def __str__(self):
+        return str(self.score)
+    def add(self, point):
+        self.score += point
 
 class GameModel:
     def __init__(self, width, height):
@@ -131,7 +133,7 @@ class GameModel:
         self.ball = Ball(width // 3, height * 2 // 3)
         self.blocks = Blocks(0, 40, width, 120)
         self.wall = Wall(0, 0, width, height)
-        #self.score = Score(width - 70, 20)
+        self.score = Score(width - 0, 20)
         self.message = None
     def update(self):
         self.paddle.move()
@@ -140,7 +142,7 @@ class GameModel:
         self.ball.limit(self.wall)
         self.ball.bound(self.paddle)
         point = self.blocks.break_and_bound(self.ball)
-        #self.score.add(point)
+        self.score.add(point)
         self.over()
         self.clear()
     def over(self):
@@ -151,53 +153,58 @@ class GameModel:
             self.message = "GAME CLEAR(^0^)"
 
 class GameView:
-    #SCORE_FONT = ('FixedSys', 16)
-    MESSAGE_FONT = ('FixedSys', 40)
+    global count
+    count=0
+    SCORE_FONT = ImageFont.truetype('arial.ttf', 16)
+    MESSAGE_FONT = ImageFont.truetype('arial.ttf', 40)
     def __init__(self, window, width, height):
         self.canvas = tk.Canvas(window, width=width, height=height)
         self.center = (width // 2, height // 2)
         self.im = Image.new('RGB', (width, height), (128, 128, 128))
         self.draw = ImageDraw.Draw(self.im)
-        window.title("ブロック崩し")
+        window.title("controller")
         window.minsize(width, height)
         window.maxsize(width, height)
         self.rectangle = self.draw.rectangle
         self.ellipse = self.draw.ellipse
         self.text = self.draw.text
     def update(self, model):
+        global count
+        self.delete()
         self.ball(model.ball)
         self.paddle(model.paddle)
         self.blocks(model.blocks)
-        #self.score(model.score)
+        self.score(model.score)
         self.message(model.message)
-        self.pil_to_tk(self.im)
-        self.im.save('./dst/tmp.png')
-        self.canvas.pack()
+        self.im.save('./dst/tmp'+str(count)+'.png')
+        count+=1
+        #self.canvas.pack()
+        #self.pil_to_tk(img)
     def delete(self):
         self.im = Image.new('RGB', (600, 480), (128, 128, 128))
+        self.draw = ImageDraw.Draw(self.im)
+        self.rectangle = self.draw.rectangle
+        self.ellipse = self.draw.ellipse
+        self.text = self.draw.text
     def paddle(self, paddle):
-        #self.delete(paddle)
         self.rectangle((paddle.x1, paddle.y1, paddle.x2, paddle.y2),
                        fill=paddle.color)
     def ball(self, ball):
-        #self.delete(ball)
         self.ellipse((ball.x1, ball.y1, ball.x2, ball.y2),
                   fill=ball.color)
     def block(self, block):
-        #self.delete(block)
         if block.exists:
             self.rectangle((block.x1, block.y1, block.x2, block.y2),
                            fill=block.color)
     def blocks(self, blocks):
         for block in blocks:
             self.block(block)
-#    def score(self, score):
-#        self.delete(score)
-#        self.text((score.x, score.y), text=f"Score = {score}",
-#                  font=self.SCORE_FONT)
+    def score(self, score):
+        self.text((score.x, score.y), f"Score = {score}",
+                  font=self.SCORE_FONT)
     def message(self, message):
         if message:
-            self.text(*self.center, text=message, font=self.MESSAGE_FONT)
+            self.text((130, 220), f"{message}", (0, 0, 0), self.MESSAGE_FONT)
     def pil_to_tk(self, pil_image):
         # Tkinter画像オブジェクトをPIL画像オブジェクトから生成
         tk_image = ImageTk.PhotoImage(pil_image)
@@ -238,4 +245,9 @@ class Game:
             self.controller.quit()
 
 if __name__ == "__main__":
+    try:
+        shutil.rmtree('dst')
+    except:
+        pass
+    os.mkdir('dst')
     Game(width=600, height=480).start()

@@ -60,6 +60,12 @@ if __name__ == "__main__":
     except:
         pass
     os.mkdir('rendered_frame')
+    try:
+        shutil.rmtree('dst')
+    except:
+        pass
+    os.mkdir('dst')
+
     tracemalloc.start()
     window1 = threading.Thread(target=main,args=('window', '_window'))
     thread1 = threading.Thread(target=get_ps,args=(1,))
