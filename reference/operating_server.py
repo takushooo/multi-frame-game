@@ -1,7 +1,7 @@
 from socket import *
 import io
 from PIL import Image
-import pyautogui
+import readchar
 
 ##################
 # 受信側プログラム#

@@ -30,3 +30,4 @@ while True:
     with io.BytesIO() as output:
         tmpimg = Image.open(io.BytesIO(data))#バイナリから画像に変換
         tmpimg.save('recv.png')
+        print('received!')

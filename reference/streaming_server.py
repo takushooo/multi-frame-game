@@ -1,6 +1,7 @@
 from socket import *
 import io
 from PIL import Image
+import readchar
 
 ##################
 # 送信側プログラム#
@@ -28,13 +29,17 @@ udpClntSock = socket(AF_INET, SOCK_DGRAM)
 udpClntSock.bind(SrcAddr)
 
 # 送信データの作成
-img = Image.open('./src.png')
-with io.BytesIO() as output:
-    img.save(output, format="PNG")
-    contents = output.getvalue()#バイナリ取得
-    print(contents)#表示
-    tmpimg2 = Image.open(io.BytesIO(contents))#バイナリから画像に変換
-    tmpimg2.save('image_from_str.png')
-
-# 受信側アドレスに送信
-udpClntSock.sendto(contents,DstAddr)
+while True:
+    c = readchar.readkey()
+    if c == 'q':
+        break
+    elif c== 's':
+        img = Image.open('./src.png')
+        with io.BytesIO() as output:
+            img.save(output, format="PNG")
+            contents = output.getvalue()#バイナリ取得
+            print(contents)#表示
+            tmpimg2 = Image.open(io.BytesIO(contents))#バイナリから画像に変換
+            udpClntSock.sendto(contents, DstAddr)
+    else:
+        pass

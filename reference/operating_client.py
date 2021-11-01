@@ -23,6 +23,8 @@ DstPort = 22222
 # 受信側アドレスをtupleに格納
 DstAddr = (DstIP, DstPort)
 
+BUFSIZE = 1024
+
 # ソケット作成
 udpClntSock = socket(AF_INET, SOCK_DGRAM)
 # 送信側アドレスでソケットを設定
