@@ -20,19 +20,19 @@ y1 = log[:, 1]
 x2 = log[:, 2]
 y2 = log[:, 3]
 
-plt.xlim(0, 500)
-plt.ylim(0, 400)
+plt.xlim(0, 10)
+plt.ylim(0, 100)
 
-plt.xticks(np.arange(0, 600, step=100))
-plt.yticks(np.arange(0, 500, step=100))
+plt.xticks(np.arange(0, 12, step=2))
+plt.yticks(np.arange(0, 120, step=20))
 
-plt.xlabel('frame')
-plt.ylabel('memory usage [KB]')
+plt.xlabel('depth of pre-encoding frames')
+plt.ylabel('framerate [fps]')
 
-plt.plot(x1, y1, color='blue', linestyle="dashed", label="original")
-plt.plot(x2, y2, color='red', linestyle="dotted", label="proposed")
+plt.plot(x1, y1, color='blue', linestyle="dashed", marker="o", label="product")
+plt.plot(x2, y2, color='red', linestyle="dotted", marker="D",  label="combinations")
 
-plt.legend(loc='lower right')
+plt.legend(loc='upper right')
 plt.grid()
 
 #plt.show()

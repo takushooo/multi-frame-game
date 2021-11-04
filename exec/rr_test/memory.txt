@@ -1,227 +1,226 @@
-current used memory: 901.468 KB
-current used memory: 1.014 MB
-current used memory: 1.015 MB
-current used memory: 1.017 MB
-current used memory: 1.019 MB
-current used memory: 1.021 MB
-current used memory: 1.024 MB
-current used memory: 1.023 MB
-current used memory: 1.024 MB
-current used memory: 1.024 MB
-current used memory: 1.025 MB
-current used memory: 1.025 MB
-current used memory: 1.026 MB
-current used memory: 1.027 MB
-current used memory: 1.028 MB
-current used memory: 1.029 MB
-current used memory: 1.029 MB
-current used memory: 1.028 MB
-current used memory: 1.028 MB
-current used memory: 1.029 MB
-current used memory: 1.031 MB
-current used memory: 1.032 MB
-current used memory: 1.033 MB
-current used memory: 1.038 MB
-current used memory: 1.040 MB
-current used memory: 1.042 MB
-current used memory: 1.044 MB
-current used memory: 1.041 MB
-current used memory: 1.043 MB
-current used memory: 1.046 MB
-current used memory: 1.049 MB
-current used memory: 1.052 MB
-current used memory: 1.054 MB
-current used memory: 1.057 MB
-current used memory: 1.059 MB
-current used memory: 1.062 MB
-current used memory: 1.065 MB
-current used memory: 1.020 MB
-current used memory: 1.022 MB
-current used memory: 1.025 MB
-current used memory: 1.028 MB
-current used memory: 1.031 MB
-current used memory: 1.034 MB
-current used memory: 1.037 MB
-current used memory: 1.039 MB
-current used memory: 1.042 MB
-current used memory: 1.045 MB
-current used memory: 1.047 MB
-current used memory: 1.050 MB
-current used memory: 1.053 MB
-current used memory: 1.055 MB
-current used memory: 1.058 MB
-current used memory: 1.060 MB
-current used memory: 1.063 MB
-current used memory: 1.066 MB
-current used memory: 1.068 MB
-current used memory: 1.021 MB
-current used memory: 1.024 MB
-current used memory: 1.027 MB
-current used memory: 1.029 MB
-current used memory: 1.032 MB
-current used memory: 1.035 MB
-current used memory: 1.037 MB
-current used memory: 1.040 MB
-current used memory: 1.042 MB
-current used memory: 1.045 MB
-current used memory: 1.022 MB
-current used memory: 1.025 MB
-current used memory: 1.027 MB
-current used memory: 1.029 MB
-current used memory: 1.032 MB
-current used memory: 1.034 MB
-current used memory: 1.036 MB
-current used memory: 1.039 MB
-current used memory: 1.041 MB
-current used memory: 1.043 MB
-current used memory: 1.023 MB
-current used memory: 1.025 MB
-current used memory: 1.027 MB
-current used memory: 1.029 MB
-current used memory: 1.031 MB
-current used memory: 1.033 MB
-current used memory: 1.035 MB
-current used memory: 1.037 MB
-current used memory: 1.039 MB
-current used memory: 1.034 MB
-current used memory: 1.036 MB
-current used memory: 1.038 MB
-current used memory: 1.040 MB
-current used memory: 1.042 MB
-current used memory: 1.044 MB
-current used memory: 1.046 MB
-current used memory: 1.048 MB
-current used memory: 1.050 MB
-current used memory: 1.052 MB
-current used memory: 1.038 MB
-current used memory: 1.040 MB
-current used memory: 1.042 MB
-current used memory: 1.044 MB
-current used memory: 1.046 MB
-current used memory: 1.048 MB
-current used memory: 1.050 MB
-current used memory: 1.052 MB
-current used memory: 1.054 MB
-current used memory: 1.056 MB
-current used memory: 1.026 MB
-current used memory: 1.028 MB
-current used memory: 1.030 MB
-current used memory: 1.032 MB
-current used memory: 1.034 MB
-current used memory: 1.036 MB
-current used memory: 1.038 MB
-current used memory: 1.040 MB
-current used memory: 1.042 MB
-current used memory: 1.044 MB
-current used memory: 1.026 MB
-current used memory: 1.028 MB
-current used memory: 1.030 MB
-current used memory: 1.032 MB
-current used memory: 1.034 MB
-current used memory: 1.036 MB
-current used memory: 1.039 MB
-current used memory: 1.041 MB
-current used memory: 1.043 MB
-current used memory: 1.044 MB
-current used memory: 1.046 MB
-current used memory: 1.048 MB
-current used memory: 1.050 MB
-current used memory: 1.052 MB
-current used memory: 1.054 MB
-current used memory: 1.056 MB
-current used memory: 1.058 MB
-current used memory: 1.060 MB
-current used memory: 1.062 MB
-current used memory: 1.040 MB
-current used memory: 1.043 MB
-current used memory: 1.045 MB
-current used memory: 1.047 MB
-current used memory: 1.049 MB
-current used memory: 1.052 MB
-current used memory: 1.054 MB
-current used memory: 1.056 MB
-current used memory: 1.058 MB
-current used memory: 1.061 MB
-current used memory: 1.029 MB
-current used memory: 1.032 MB
-current used memory: 1.034 MB
-current used memory: 1.036 MB
-current used memory: 1.038 MB
-current used memory: 1.040 MB
-current used memory: 1.043 MB
-current used memory: 1.045 MB
-current used memory: 1.047 MB
-current used memory: 1.045 MB
-current used memory: 1.047 MB
-current used memory: 1.050 MB
-current used memory: 1.052 MB
-current used memory: 1.054 MB
-current used memory: 1.056 MB
-current used memory: 1.058 MB
-current used memory: 1.061 MB
-current used memory: 1.063 MB
-current used memory: 1.065 MB
-current used memory: 1.031 MB
-current used memory: 1.034 MB
-current used memory: 1.036 MB
-current used memory: 1.038 MB
-current used memory: 1.040 MB
-current used memory: 1.042 MB
-current used memory: 1.045 MB
-current used memory: 1.047 MB
-current used memory: 1.049 MB
-current used memory: 1.051 MB
-current used memory: 1.032 MB
-current used memory: 1.034 MB
-current used memory: 1.037 MB
-current used memory: 1.039 MB
-current used memory: 1.041 MB
-current used memory: 1.044 MB
-current used memory: 1.046 MB
-current used memory: 1.049 MB
-current used memory: 1.051 MB
-current used memory: 1.053 MB
-current used memory: 1.056 MB
-current used memory: 1.059 MB
-current used memory: 1.061 MB
-current used memory: 1.063 MB
-current used memory: 1.066 MB
-current used memory: 1.068 MB
-current used memory: 1.071 MB
-current used memory: 1.073 MB
-current used memory: 1.075 MB
-current used memory: 1.050 MB
-current used memory: 1.053 MB
-current used memory: 1.055 MB
-current used memory: 1.058 MB
-current used memory: 1.061 MB
-current used memory: 1.063 MB
-current used memory: 1.066 MB
-current used memory: 1.069 MB
-current used memory: 1.071 MB
-current used memory: 1.053 MB
-current used memory: 1.056 MB
-current used memory: 1.059 MB
-current used memory: 1.061 MB
-current used memory: 1.064 MB
-current used memory: 1.066 MB
-current used memory: 1.069 MB
-current used memory: 1.072 MB
-current used memory: 1.075 MB
-current used memory: 1.077 MB
-current used memory: 1.079 MB
-current used memory: 1.082 MB
-current used memory: 1.084 MB
-current used memory: 1.085 MB
-current used memory: 1.087 MB
-current used memory: 1.088 MB
-current used memory: 1.090 MB
-current used memory: 1.091 MB
-current used memory: 1.093 MB
-current used memory: 1.044 MB
-current used memory: 1.046 MB
-current used memory: 1.048 MB
-current used memory: 1.050 MB
-current used memory: 1.052 MB
-current used memory: 1.055 MB
-Hit return key to end
+901 KB
+1014 MB
+1015 MB
+1017 MB
+1019 MB
+1021 MB
+1024 MB
+1023 MB
+1024 MB
+1024 MB
+1025 MB
+1025 MB
+1026 MB
+1027 MB
+1028 MB
+1029 MB
+1029 MB
+1028 MB
+1028 MB
+1029 MB
+1031 MB
+1032 MB
+1033 MB
+1038 MB
+1040 MB
+1042 MB
+1044 MB
+1041 MB
+1043 MB
+1046 MB
+1049 MB
+1052 MB
+1054 MB
+1057 MB
+1059 MB
+1062 MB
+1065 MB
+1020 MB
+1022 MB
+1025 MB
+1028 MB
+1031 MB
+1034 MB
+1037 MB
+1039 MB
+1042 MB
+1045 MB
+1047 MB
+1050 MB
+1053 MB
+1055 MB
+1058 MB
+1060 MB
+1063 MB
+1066 MB
+1068 MB
+1021 MB
+1024 MB
+1027 MB
+1029 MB
+1032 MB
+1035 MB
+1037 MB
+1040 MB
+1042 MB
+1045 MB
+1022 MB
+1025 MB
+1027 MB
+1029 MB
+1032 MB
+1034 MB
+1036 MB
+1039 MB
+1041 MB
+1043 MB
+1023 MB
+1025 MB
+1027 MB
+1029 MB
+1031 MB
+1033 MB
+1035 MB
+1037 MB
+1039 MB
+1034 MB
+1036 MB
+1038 MB
+1040 MB
+1042 MB
+1044 MB
+1046 MB
+1048 MB
+1050 MB
+1052 MB
+1038 MB
+1040 MB
+1042 MB
+1044 MB
+1046 MB
+1048 MB
+1050 MB
+1052 MB
+1054 MB
+1056 MB
+1026 MB
+1028 MB
+1030 MB
+1032 MB
+1034 MB
+1036 MB
+1038 MB
+1040 MB
+1042 MB
+1044 MB
+1026 MB
+1028 MB
+1030 MB
+1032 MB
+1034 MB
+1036 MB
+1039 MB
+1041 MB
+1043 MB
+1044 MB
+1046 MB
+1048 MB
+1050 MB
+1052 MB
+1054 MB
+1056 MB
+1058 MB
+1060 MB
+1062 MB
+1040 MB
+1043 MB
+1045 MB
+1047 MB
+1049 MB
+1052 MB
+1054 MB
+1056 MB
+1058 MB
+1061 MB
+1029 MB
+1032 MB
+1034 MB
+1036 MB
+1038 MB
+1040 MB
+1043 MB
+1045 MB
+1047 MB
+1045 MB
+1047 MB
+1050 MB
+1052 MB
+1054 MB
+1056 MB
+1058 MB
+1061 MB
+1063 MB
+1065 MB
+1031 MB
+1034 MB
+1036 MB
+1038 MB
+1040 MB
+1042 MB
+1045 MB
+1047 MB
+1049 MB
+1051 MB
+1032 MB
+1034 MB
+1037 MB
+1039 MB
+1041 MB
+1044 MB
+1046 MB
+1049 MB
+1051 MB
+1053 MB
+1056 MB
+1059 MB
+1061 MB
+1063 MB
+1066 MB
+1068 MB
+1071 MB
+1073 MB
+1075 MB
+1050 MB
+1053 MB
+1055 MB
+1058 MB
+1061 MB
+1063 MB
+1066 MB
+1069 MB
+1071 MB
+1053 MB
+1056 MB
+1059 MB
+1061 MB
+1064 MB
+1066 MB
+1069 MB
+1072 MB
+1075 MB
+1077 MB
+1079 MB
+1082 MB
+1084 MB
+1085 MB
+1087 MB
+1088 MB
+1090 MB
+1091 MB
+1093 MB
+1044 MB
+1046 MB
+1048 MB
+1050 MB
+1052 MB
+1055 MB
