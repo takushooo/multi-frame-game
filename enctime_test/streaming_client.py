@@ -1,6 +1,7 @@
 from socket import *
 import io
 from PIL import Image
+import time
 
 ##################
 # 受信側プログラム#
@@ -28,6 +29,9 @@ while True:
     data, addr = udpServSock.recvfrom(BUFSIZE)
     # 受信データと送信アドレスを出力
     with io.BytesIO() as output:
+        start=time.time()
         tmpimg = Image.open(io.BytesIO(data))#バイナリから画像に変換
         tmpimg.save('recv.png')
+        end=time.time()
+        print(end-start)
         print('received!')

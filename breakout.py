@@ -292,7 +292,7 @@ class Game:
     KEYS = ['s', 'd', 'f']
 
     TICK = 50
-    PREDICTS = 3
+    PREDICTS = 4
     #THREADS = 10
     ### 重複あり全通り
     THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
@@ -361,12 +361,12 @@ class Game:
                 end = time.time()
                 #self.compensation = end-check
                 fps = 1/(end-start)
-                print(f'{fps:.1f} [fps]')
+                #print(f'{fps:.1f} [fps]')
                 self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num):
-        #print('現在のスレッドの数: ' + str(threading.activeCount()))
+        print('現在のスレッドの数: ' + str(threading.activeCount()))
         keys = self.input_manager(self.PREDICTS)
         #print(len(keys))
         tmpmodel = copy.deepcopy(self.model)
@@ -384,8 +384,8 @@ class Game:
                 pass
 
     def input_manager(self, frame):
-        #keys = list(itertools.product(self.KEYS, repeat=frame))
-        keys = list(itertools.combinations_with_replacement(self.KEYS, frame))
+        keys = list(itertools.product(self.KEYS, repeat=frame))
+        #keys = list(itertools.combinations_with_replacement(self.KEYS, frame))
         return keys
 
     def format_bytes(self, size): ## 使用メモリ計測
@@ -399,7 +399,7 @@ class Game:
     def log_memory(self):
         snapshot = tracemalloc.take_snapshot()
         size = sum([stat.size for stat in snapshot.statistics('filename')])
-        #print(self.format_bytes(size))
+        print(self.format_bytes(size))
 
 if __name__ == '__main__':
     try:

@@ -42,6 +42,7 @@ while True:
         for filename in files:
             src='./src/'+str(filename)
             start=time.time()
+            print(start)
             img = Image.open(src)
             with io.BytesIO() as output:
                 img.save(output, format="PNG")
