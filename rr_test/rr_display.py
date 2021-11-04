@@ -22,7 +22,7 @@ if __name__ == "__main__":
 
     root = tk.Tk()
     root.title("display")
-    canvas = tk.Canvas(root, width=600, height=480, bg="white")
+    canvas = tk.Canvas(root, width=640, height=360, bg="white")
     canvas.pack()
 
     count=0

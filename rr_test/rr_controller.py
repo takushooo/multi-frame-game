@@ -2,6 +2,8 @@ import tkinter as tk
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 import os
 import shutil
+import tracemalloc
+import time
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -179,10 +181,8 @@ class GameView:
         filename='./dst/tmp'+str(count)+'.png'
         self.im.save(filename)
         count+=1
-        #self.canvas.pack()
-        #self.pil_to_tk(img)
     def delete(self):
-        self.im = Image.new('RGB', (600, 480), (128, 128, 128))
+        self.im = Image.new('RGB', (640, 360), (128, 128, 128))
         self.draw = ImageDraw.Draw(self.im)
         self.rectangle = self.draw.rectangle
         self.ellipse = self.draw.ellipse
@@ -206,14 +206,6 @@ class GameView:
     def message(self, message):
         if message:
             self.text((130, 220), f"{message}", (0, 0, 0), self.MESSAGE_FONT)
-    def pil_to_tk(self, pil_image):
-        # Tkinter画像オブジェクトをPIL画像オブジェクトから生成
-        tk_image = ImageTk.PhotoImage(pil_image)
-        self.canvas.create_image(
-            tk_image.width() // 2,
-            tk_image.height() // 2,
-            image=tk_image
-        )
 
 class Game:
     TICK = 20  # 更新間隔
@@ -234,6 +226,7 @@ class Game:
         except KeyboardInterrupt:
             self.controller.quit()
     def update(self):
+        start = time.time()
         try:
             if self.model.message:
                 input("Hit return key to end")
@@ -241,9 +234,26 @@ class Game:
             else:
                 self.model.update()
                 self.view.update(self.model)
+                end = time.time()
+                #print(end-start)
+                self.controller.after(self.TICK, self.log_memory)
                 self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
+
+    def format_bytes(self, size): ## 使用メモリ計測
+        #power = 2 ** 10  # 2**10 = 1024
+        power = 1000
+        n = 0
+        power_labels = ['B', 'KB', 'MB', 'GB', 'TB']
+        while size > power and n <= len(power_labels):
+            size /= power
+            n += 1
+        return 'current used memory: {:.3f} {}'.format(size, power_labels[n])
+    def log_memory(self):
+        snapshot = tracemalloc.take_snapshot()
+        size = sum([stat.size for stat in snapshot.statistics('filename')])
+        print(self.format_bytes(size))
 
 if __name__ == "__main__":
     try:
@@ -251,4 +261,5 @@ if __name__ == "__main__":
     except:
         pass
     os.mkdir('dst')
-    Game(width=600, height=480).start()
+    tracemalloc.start()
+    Game(width=640, height=360).start()

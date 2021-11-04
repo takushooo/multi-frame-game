@@ -1,1 +1,0 @@
-python3 rr_display.py & python3 rr_controller.py
