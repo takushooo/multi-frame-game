@@ -1,15 +1,13 @@
-def factorial(n):
-    res = 1
-    for i in range(1, n + 1):
-        res *= i
-    return res
+import itertools
 
-n = 3
-for i in range(20):
-    result = factorial(n+i-1) / (factorial(n-1) * factorial(i))
+keys = ['s', 'd', 'f']
+
+print('product: ')
+for i in range(11):
+    result = len(list(itertools.product(keys, repeat=i)))
     print(str(i).zfill(2)+': '+str(result))
 
-n = 2
-for i in range(20):
-    result = factorial(n+i-1) / (factorial(n-1) * factorial(i))
+print('combination_with_replacement: ')
+for i in range(11):
+    result = len(list(itertools.combinations_with_replacement(keys, i)))
     print(str(i).zfill(2)+': '+str(result))

@@ -17,7 +17,7 @@ def display():
             img = ImageTk.PhotoImage(Image.open(filename))
             count+=1
             canvas.itemconfig(canvas_im, image=img, anchor = tk.NW)
-            shutil.rmtree(filepath)
+            #shutil.rmtree(filepath)
         except KeyboardInterrupt:
             print("停止")
             sys.exit()
@@ -27,7 +27,7 @@ def display():
 
 
 if __name__ == '__main__':
-    global TICK 
+    global TICK
     TICK = 50
     ## cacheフォルダ初期化
     try:
@@ -38,7 +38,7 @@ if __name__ == '__main__':
 
     root = tk.Tk()
     root.title('display')
-    canvas = tk.Canvas(root, width=600, height=480, bg='white')
+    canvas = tk.Canvas(root, width=640, height=360, bg='white')
     canvas.pack()
 
     count=0

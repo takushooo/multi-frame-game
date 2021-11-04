@@ -7,6 +7,7 @@ import copy
 import os
 import shutil
 import tracemalloc
+import itertools
 
 
 class Shape:
@@ -198,7 +199,7 @@ class GameView:
         #self.canvas.pack()
         #self.pil_to_tk(img)
     def delete(self):
-        self.im = Image.new('RGB', (600, 480), (128, 128, 128))
+        self.im = Image.new('RGB', (640, 360), (128, 128, 128))
         self.draw = ImageDraw.Draw(self.im)
         self.rectangle = self.draw.rectangle
         self.ellipse = self.draw.ellipse
@@ -260,10 +261,8 @@ class SubGameView:
             pass
         filename=filepath+'/sub'+str(num)+'.png'
         self.im.save(filename)
-        #self.canvas.pack()
-        #self.pil_to_tk(img)
     def delete(self):
-        self.im = Image.new('RGB', (600, 480), (128, 128, 128))
+        self.im = Image.new('RGB', (640, 360), (128, 128, 128))
         self.draw = ImageDraw.Draw(self.im)
         self.rectangle = self.draw.rectangle
         self.ellipse = self.draw.ellipse
@@ -287,21 +286,19 @@ class SubGameView:
     def message(self, message):
         if message:
             self.text((130, 220), f'{message}', (0, 0, 0), self.MESSAGE_FONT)
-    def pil_to_tk(self, pil_image):
-        # Tkinter画像オブジェクトをPIL画像オブジェクトから生成
-        tk_image = ImageTk.PhotoImage(pil_image)
-        self.canvas.create_image(
-            tk_image.width() // 2,
-            tk_image.height() // 2,
-            image=tk_image
-        )
 
 class Game:
     global main_count
+    KEYS = ['s', 'd', 'f']
 
     TICK = 50
-    THREADS= 10
-    PREDICTS = 10
+    PREDICTS = 3
+    #THREADS = 10
+    ### 重複あり全通り
+    THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
+    ### 重複組み合わせ
+    #THREADS = len(list(itertools.combinations_with_replacement(KEYS, PREDICTS)))
+    print(THREADS)
     threads = []
     cachemodels = []
     compensation = 0
@@ -357,26 +354,24 @@ class Game:
                     self.threads.append(thread)
                 for thread in self.threads:
                     thread.start()
+                self.controller.after(self.TICK, self.log_memory)
                 for thread in self.threads:
                     thread.join()
                 ## 補正
                 end = time.time()
                 #self.compensation = end-check
                 fps = 1/(end-start)
-                #print(f'{fps:.1f} [fps]')
+                print(f'{fps:.1f} [fps]')
                 self.controller.after(self.TICK, self.update)
-                self.controller.after(self.TICK, self.log_memory)
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num):
         #print('現在のスレッドの数: ' + str(threading.activeCount()))
-        KEYS = ['s', 'd', 'f']
-        keys = []
+        keys = self.input_manager(self.PREDICTS)
+        #print(len(keys))
         tmpmodel = copy.deepcopy(self.model)
         for frame in range(self.PREDICTS):
-            #print(num)
-            key = random.choice(KEYS)
-            keys.append(key)
+            key = keys[frame]
             if key == 'f':
                 tmpmodel.paddle._right()
             elif key == 's':
@@ -387,6 +382,11 @@ class Game:
                 self.subview.update(tmpmodel, num, frame)
             except:
                 pass
+
+    def input_manager(self, frame):
+        #keys = list(itertools.product(self.KEYS, repeat=frame))
+        keys = list(itertools.combinations_with_replacement(self.KEYS, frame))
+        return keys
 
     def format_bytes(self, size): ## 使用メモリ計測
         power = 2 ** 10  # 2**10 = 1024
@@ -399,7 +399,7 @@ class Game:
     def log_memory(self):
         snapshot = tracemalloc.take_snapshot()
         size = sum([stat.size for stat in snapshot.statistics('filename')])
-        print(self.format_bytes(size))
+        #print(self.format_bytes(size))
 
 if __name__ == '__main__':
     try:
@@ -408,4 +408,4 @@ if __name__ == '__main__':
         pass
     os.mkdir('dst')
     tracemalloc.start()
-    Game('window', '_window',width=600, height=480).start()
+    Game('window', '_window',width=640, height=360).start()

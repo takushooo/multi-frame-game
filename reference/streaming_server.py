@@ -2,6 +2,7 @@ from socket import *
 import io
 from PIL import Image
 import readchar
+import time
 
 ##################
 # 送信側プログラム#
@@ -34,6 +35,7 @@ while True:
     if c == 'q':
         break
     elif c== 's':
+        start=time.time()
         img = Image.open('./src.png')
         with io.BytesIO() as output:
             img.save(output, format="PNG")
@@ -41,5 +43,7 @@ while True:
             print(contents)#表示
             tmpimg2 = Image.open(io.BytesIO(contents))#バイナリから画像に変換
             udpClntSock.sendto(contents, DstAddr)
+        end=time.time()
+        print(end-start)
     else:
         pass
