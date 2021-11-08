@@ -5,6 +5,10 @@ import shutil
 import tracemalloc
 import time
 
+from socket import *
+import threading
+import io
+
 class Shape:
     def __init__(self, x, y, width, height, center=False):
         if center:
@@ -29,6 +33,12 @@ class Paddle(Shape):
         self.x1 += self.speed
         self.x2 += self.speed
     def left(self, event):
+        self.x1 -= self.speed
+        self.x2 -= self.speed
+    def _right(self):
+        self.x1 += self.speed
+        self.x2 += self.speed
+    def _left(self):
         self.x1 -= self.speed
         self.x2 -= self.speed
     def move(self):
@@ -178,7 +188,7 @@ class GameView:
         self.blocks(model.blocks)
         self.score(model.score)
         self.message(model.message)
-        filename='./dst/tmp'+str(count)+'.png'
+        filename='./src/tmp'+str(count)+'.png'
         self.im.save(filename)
         count+=1
     def delete(self):
@@ -208,7 +218,7 @@ class GameView:
             self.text((130, 220), f"{message}", (0, 0, 0), self.MESSAGE_FONT)
 
 class Game:
-    TICK = 20  # 更新間隔
+    TICK = 50  # 更新間隔
     def __init__(self, width, height):
         self.controller = window = tk.Tk()
         self.model = GameModel(width, height)
@@ -220,6 +230,11 @@ class Game:
         self.controller.bind("f", self.model.paddle.right)
         self.controller.bind("s", self.model.paddle.left)
     def start(self):
+        operate = threading.Thread(target=self.operating)
+        operate.start()
+        stream = threading.Thread(target=self.streaming)
+        stream.start()
+
         self.update()
         try:
             self.controller.mainloop()
@@ -253,13 +268,80 @@ class Game:
     def log_memory(self):
         snapshot = tracemalloc.take_snapshot()
         size = sum([stat.size for stat in snapshot.statistics('filename')])
-        print(self.format_bytes(size))
+        #print(self.format_bytes(size))
+    def operating(self):
+        # 受信側アドレスの設定
+        # 受信側IP
+        SrcIP = "127.0.0.1"
+        # 受信側ポート番号
+        SrcPort = 11112
+        # 受信側アドレスをtupleに格納
+        SrcAddr = (SrcIP, SrcPort)
+        # バッファサイズ指定
+        BUFSIZE = 1024*4
+
+        # ソケット作成
+        udpServSock = socket(AF_INET, SOCK_DGRAM)
+        # 受信側アドレスでソケットを設定
+        udpServSock.bind(SrcAddr)
+
+        while True:
+            # ソケットにデータを受信した場合の処理
+            # 受信データを変数に設定
+            data, addr = udpServSock.recvfrom(BUFSIZE)
+            # 受信データと送信アドレスを出力
+            if data == b'q':
+                self.controller.quit
+            elif data == b'f':
+                print('ffffff')
+                self.model.paddle._right()
+            elif data == b's':
+                print('ssssss')
+                self.model.paddle._left()
+
+    def streaming(self):
+
+        global count
+
+        # 送信側アドレスの設定
+        # 送信側IP
+        SrcIP = "127.0.0.1"
+        # 送信側ポート番号
+        SrcPort = 11113
+        # 送信側アドレスをtupleに格納
+        SrcAddr = (SrcIP, SrcPort)
+
+        # 受信側アドレスの設定
+        # 受信側IP
+        DstIP = "127.0.0.1"
+        # 受信側ポート番号
+        DstPort = 11114
+        # 受信側アドレスをtupleに格納
+        DstAddr = (DstIP, DstPort)
+
+        # ソケット作成
+        udpClntSock = socket(AF_INET, SOCK_DGRAM)
+        # 送信側アドレスでソケットを設定
+        udpClntSock.bind(SrcAddr)
+
+        prev = ''
+        while True:
+            filename='./src/tmp'+str(count)+'.png'
+            try:
+                img = Image.open(filename)
+                with io.BytesIO() as output:
+                    img.save(output, format="PNG")
+                    contents = output.getvalue()#バイナリ取得
+                    udpClntSock.sendto(contents, DstAddr)
+            except:
+                pass
 
 if __name__ == "__main__":
+
     try:
-        shutil.rmtree('dst')
+        shutil.rmtree('src')
     except:
         pass
-    os.mkdir('dst')
+    os.mkdir('src')
     tracemalloc.start()
     Game(width=640, height=360).start()

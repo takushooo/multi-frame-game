@@ -28,4 +28,9 @@ while True:
     # 受信データを変数に設定
     data, addr = udpServSock.recvfrom(BUFSIZE)
     # 受信データと送信アドレスを出力
-    print(data)
+    if data == b'q':
+        print("qqqqqq")
+    elif data == b'f':
+        print("ffffff")
+    elif data == b's':
+        print("ssssss")
