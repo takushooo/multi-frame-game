@@ -17,8 +17,8 @@ def display():
     global TICK
     while True:
         try:
-            filepath = './dst/'+str(count)
-            filename = filepath+'/main.png'
+            filepath = './dst/'
+            filename = filepath+'tmp'+str(count)+'.png'
             img = ImageTk.PhotoImage(Image.open(filename))
             count+=1
             canvas.itemconfig(canvas_im, image=img, anchor = tk.NW)
@@ -36,7 +36,7 @@ def operating():
     SrcIP = "127.0.0.1"
     # 送信側ポート番号
     SrcPort = 11111
-    # 送信側アドレスをtupleに格納
+    # 送信側アドレスをtupleに格納count
     SrcAddr = (SrcIP, SrcPort)
 
     # 受信側アドレスの設定
@@ -63,6 +63,7 @@ def operating():
             break
 
 def streaming():
+    global recv_count
     # 受信側アドレスの設定
     # 受信側IP
     SrcIP = "127.0.0.1"
@@ -78,6 +79,8 @@ def streaming():
     # 受信側アドレスでソケットを設定
     udpServSock.bind(SrcAddr)
 
+    recv_count=0
+
     # While文を使用して常に受信待ちのループを実行
     while True:
         # ソケットにデータを受信した場合の処理
@@ -88,15 +91,16 @@ def streaming():
             with io.BytesIO(data) as output:
                 tmpimg = Image.open(output)#バイナリから画像に変換
                 filepath = './dst/'
-                filename = filepath+'tmp'+str(count)+'.png'
+                filename = filepath+'tmp'+str(recv_count)+'.png'
                 tmpimg.save(filename)
+                recv_count+=1
         except KeyboardInterrupt:
             break
 
 
 if __name__ == '__main__':
     global TICK
-    TICK = 50
+    TICK = 100
     ## cacheフォルダ初期化
     try:
         shutil.rmtree('dst')

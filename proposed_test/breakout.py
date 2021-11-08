@@ -296,7 +296,7 @@ class Game:
     global main_count
     KEYS = ['s', 'd', 'f']
 
-    TICK = 50
+    TICK = 100
     PREDICTS = 2
     #THREADS = 10
     ### 重複あり全通り
@@ -360,9 +360,10 @@ class Game:
                 self.model.update()
                 self.view.update(self.model)
                 keys = self.input_manager(self.PREDICTS)
+                #print(keys)
                 for i in range(self.THREADS):
                     thread = threading.Thread(target=self.prophet,args=(i, keys))
-                    #thread = multiprocessing.Process(target=self.prophet,args=(i, ))
+                    #thread = multiprocessing.Process(target=self.prophet,args=(i, keys))
                     self.threads.append(thread)
                 for thread in self.threads:
                     thread.start()
@@ -373,7 +374,7 @@ class Game:
                 end = time.time()
                 #self.compensation = end-check
                 fps = 1/(end-start)
-                print(f'{fps:.1f} [fps]')
+                #print(f'{fps:.1f} [fps]')
                 self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
@@ -444,6 +445,8 @@ class Game:
             elif data == b's':
                 input = 's'
                 self.model.paddle._left()
+            else:
+                input = 'd'
 
     def streaming(self):
 
@@ -472,13 +475,15 @@ class Game:
         udpClntSock.bind(SrcAddr)
 
         while True:
-            filepath = './src/'+str(main_count+self.PREDICTS-1)
+            filepath = './src/'+str(main_count)
             if input == 'f':
-                filename=filepath+'/sub'+str(self.PREDICTS-1)+'f.png'
+                filename=filepath+'/sub0f.png'
+                input = 'd'
             elif input == 's':
-                filename=filepath+'/sub'+str(self.PREDICTS-1)+'s.png'
+                filename=filepath+'/sub0s.png'
+                input = 'd'
             else:
-                filename=filepath+'/sub'+str(self.PREDICTS-1)+'d.png'
+                filename=filepath+'/sub0d.png'
             try:
                 print(filename)
                 img = Image.open(filename)

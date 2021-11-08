@@ -260,6 +260,7 @@ class SubGameView:
             os.mkdir(filepath)
         except:
             pass
+        print(str(num)+str(frame)+str(key))
         filename=filepath+'/sub'+str(frame)+str(key)+'.png'
         self.im.save(filename)
     def delete(self):
