@@ -278,13 +278,14 @@ class Game:
         # 受信側アドレスをtupleに格納
         SrcAddr = (SrcIP, SrcPort)
         # バッファサイズ指定
-        BUFSIZE = 1024*4
+        BUFSIZE = 1024*2
 
         # ソケット作成
         udpServSock = socket(AF_INET, SOCK_DGRAM)
         # 受信側アドレスでソケットを設定
         udpServSock.bind(SrcAddr)
 
+        print('----- game start -----')
         while True:
             # ソケットにデータを受信した場合の処理
             # 受信データを変数に設定
@@ -293,10 +294,8 @@ class Game:
             if data == b'q':
                 self.controller.quit
             elif data == b'f':
-                print('ffffff')
                 self.model.paddle._right()
             elif data == b's':
-                print('ssssss')
                 self.model.paddle._left()
 
     def streaming(self):

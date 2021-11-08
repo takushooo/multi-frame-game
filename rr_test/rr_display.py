@@ -50,7 +50,7 @@ def operating():
     # 送信側アドレスでソケットを設定
     udpClntSock.bind(SrcAddr)
 
-    print('-----入力開始-----')
+    print('----- controller -----')
     while True:
         try:
             c = readchar.readkey()
@@ -67,7 +67,7 @@ def streaming():
     # 受信側アドレスをtupleに格納
     SrcAddr = (SrcIP, SrcPort)
     # バッファサイズ指定
-    BUFSIZE = 1024*4
+    BUFSIZE = 1024*2
 
     # ソケット作成
     udpServSock = socket(AF_INET, SOCK_DGRAM)

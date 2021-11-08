@@ -1,6 +1,7 @@
 import tkinter as tk
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 import time
+import multiprocessing
 import threading
 import random
 import copy
@@ -246,7 +247,7 @@ class SubGameView:
         self.rectangle = self.draw.rectangle
         self.ellipse = self.draw.ellipse
         self.text = self.draw.text
-    def update(self, model, num, frame):
+    def update(self, model, num, frame, key):
         global main_count
         self.delete()
         self.ball(model.ball)
@@ -259,7 +260,7 @@ class SubGameView:
             os.mkdir(filepath)
         except:
             pass
-        filename=filepath+'/sub'+str(num)+'.png'
+        filename=filepath+'/sub'+str(frame)+str(key)+'.png'
         self.im.save(filename)
     def delete(self):
         self.im = Image.new('RGB', (640, 360), (128, 128, 128))
@@ -292,13 +293,12 @@ class Game:
     KEYS = ['s', 'd', 'f']
 
     TICK = 50
-    PREDICTS = 4
+    PREDICTS = 2
     #THREADS = 10
     ### 重複あり全通り
     THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
     ### 重複組み合わせ
     #THREADS = len(list(itertools.combinations_with_replacement(KEYS, PREDICTS)))
-    print(THREADS)
     threads = []
     cachemodels = []
     compensation = 0
@@ -314,7 +314,7 @@ class Game:
         self.subcontroller = sub_window = tk.Tk()
         self.submodel = GameModel(width, height)
         self.subview = SubGameView(sub_window, width, height)
-        self.subview.update(self.submodel, 0, 0)
+        self.subview.update(self.submodel, 0, 0, 'd')
         ###########
         self.readinput()
     def readinput(self):
@@ -349,8 +349,10 @@ class Game:
                 main_count+=1
                 self.model.update()
                 self.view.update(self.model)
+                keys = self.input_manager(self.PREDICTS)
                 for i in range(self.THREADS):
-                    thread = threading.Thread(target=self.prophet,args=(i, ))
+                    thread = threading.Thread(target=self.prophet,args=(i, keys))
+                    #thread = multiprocessing.Process(target=self.prophet,args=(i, ))
                     self.threads.append(thread)
                 for thread in self.threads:
                     thread.start()
@@ -361,17 +363,17 @@ class Game:
                 end = time.time()
                 #self.compensation = end-check
                 fps = 1/(end-start)
-                #print(f'{fps:.1f} [fps]')
+                print(f'{fps:.1f} [fps]')
                 self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
-    def prophet(self, num):
+    def prophet(self, num, keys):
         print('現在のスレッドの数: ' + str(threading.activeCount()))
-        keys = self.input_manager(self.PREDICTS)
-        #print(len(keys))
         tmpmodel = copy.deepcopy(self.model)
+        #print(keys)
+        key_order = keys[num]
         for frame in range(self.PREDICTS):
-            key = keys[frame]
+            key = key_order[frame]
             if key == 'f':
                 tmpmodel.paddle._right()
             elif key == 's':
@@ -379,7 +381,7 @@ class Game:
             else:
                 pass
             try:
-                self.subview.update(tmpmodel, num, frame)
+                self.subview.update(tmpmodel, num, frame, key)
             except:
                 pass
 
@@ -399,7 +401,7 @@ class Game:
     def log_memory(self):
         snapshot = tracemalloc.take_snapshot()
         size = sum([stat.size for stat in snapshot.statistics('filename')])
-        print(self.format_bytes(size))
+        #print(self.format_bytes(size))
 
 if __name__ == '__main__':
     try:
