@@ -100,7 +100,7 @@ def streaming():
 
 if __name__ == '__main__':
     global TICK
-    TICK = 100
+    TICK = 50
     ## cacheフォルダ初期化
     try:
         shutil.rmtree('dst')

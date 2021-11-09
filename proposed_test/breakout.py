@@ -296,8 +296,8 @@ class Game:
     global main_count
     KEYS = ['s', 'd', 'f']
 
-    TICK = 100
-    PREDICTS = 2
+    TICK = 50
+    PREDICTS = 1
     #THREADS = 10
     ### 重複あり全通り
     THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
@@ -491,6 +491,7 @@ class Game:
                     img.save(output, format="PNG")
                     contents = output.getvalue()#バイナリ取得
                     udpClntSock.sendto(contents, DstAddr)
+                time.sleep(0.05)
             except:
                 pass
 
