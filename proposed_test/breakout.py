@@ -300,9 +300,9 @@ class Game:
     PREDICTS = 1
     #THREADS = 10
     ### 重複あり全通り
-    THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
+    #THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
     ### 重複組み合わせ
-    #THREADS = len(list(itertools.combinations_with_replacement(KEYS, PREDICTS)))
+    THREADS = len(list(itertools.combinations_with_replacement(KEYS, PREDICTS)))
     threads = []
     cachemodels = []
     compensation = 0
@@ -352,7 +352,6 @@ class Game:
         start = time.time()
         try:
             if self.model.message:
-                input('Hit return key to end')
                 self.controller.quit()
                 self.subcontroller.quit()
             else:
@@ -362,8 +361,8 @@ class Game:
                 keys = self.input_manager(self.PREDICTS)
                 #print(keys)
                 for i in range(self.THREADS):
-                    thread = threading.Thread(target=self.prophet,args=(i, keys))
-                    #thread = multiprocessing.Process(target=self.prophet,args=(i, keys))
+                    #thread = threading.Thread(target=self.prophet,args=(i, keys))
+                    thread = multiprocessing.Process(target=self.prophet,args=(i, keys))
                     self.threads.append(thread)
                 for thread in self.threads:
                     thread.start()
@@ -397,8 +396,8 @@ class Game:
                 pass
 
     def input_manager(self, frame):
-        keys = list(itertools.product(self.KEYS, repeat=frame))
-        #keys = list(itertools.combinations_with_replacement(self.KEYS, frame))
+        #keys = list(itertools.product(self.KEYS, repeat=frame))
+        keys = list(itertools.combinations_with_replacement(self.KEYS, frame))
         return keys
 
     def format_bytes(self, size): ## 使用メモリ計測
@@ -474,6 +473,7 @@ class Game:
         # 送信側アドレスでソケットを設定
         udpClntSock.bind(SrcAddr)
 
+        prev = ''
         while True:
             filepath = './src/'+str(main_count)
             if input == 'f':
@@ -484,16 +484,18 @@ class Game:
                 input = 'd'
             else:
                 filename=filepath+'/sub0d.png'
-            try:
-                print(filename)
-                img = Image.open(filename)
-                with io.BytesIO() as output:
-                    img.save(output, format="PNG")
-                    contents = output.getvalue()#バイナリ取得
-                    udpClntSock.sendto(contents, DstAddr)
-                time.sleep(0.05)
-            except:
-                pass
+            if filename != prev:
+                try:
+                    #print(filename)
+                    prev = filename
+                    img = Image.open(filename)
+                    with io.BytesIO() as output:
+                        img.save(output, format="PNG")
+                        contents = output.getvalue()#バイナリ取得
+                        udpClntSock.sendto(contents, DstAddr)
+                except:
+                    pass
+            time.sleep(0.05)
 
 if __name__ == '__main__':
     try:

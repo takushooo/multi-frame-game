@@ -23,12 +23,15 @@ def display():
             count+=1
             canvas.itemconfig(canvas_im, image=img, anchor = tk.NW)
             #shutil.rmtree(filepath)
-        except KeyboardInterrupt:
-            print("停止")
-            sys.exit()
         except:
             break
-    root.after(TICK, display)
+    try:
+        root.after(TICK, display)
+    except KeyboardInterrupt:
+        print('Ctrl-c received! Sending kill to threads...')
+        for t in threads:
+            t.kill_received= True
+        sys.exit()
 
 def operating():
     # 送信側アドレスの設定
@@ -54,13 +57,19 @@ def operating():
     # 送信側アドレスでソケットを設定
     udpClntSock.bind(SrcAddr)
 
-    print('----- controller -----')
+    print('------- controller -------')
+    print('press Q to exit controller')
+    print('--------------------------')
     while True:
         try:
             c = readchar.readkey()
-            udpClntSock.sendto(c.encode(), DstAddr)
-        except KeyboardInterrupt:
-            break
+            if c == 'q':
+                print('press Ctrl-c to send kill to threads...')
+                exit()
+            else:
+                udpClntSock.sendto(c.encode(), DstAddr)
+        except:
+            pass
 
 def streaming():
     global recv_count
@@ -94,13 +103,15 @@ def streaming():
                 filename = filepath+'tmp'+str(recv_count)+'.png'
                 tmpimg.save(filename)
                 recv_count+=1
-        except KeyboardInterrupt:
-            break
+        except:
+            pass
 
 
 if __name__ == '__main__':
     global TICK
+    global threads
     TICK = 50
+    threads = []
     ## cacheフォルダ初期化
     try:
         shutil.rmtree('dst')
@@ -109,8 +120,10 @@ if __name__ == '__main__':
     os.mkdir('dst')
 
     operate = threading.Thread(target=operating)
+    threads.append(operate)
     operate.start()
     stream = threading.Thread(target=streaming)
+    threads.append(stream)
     stream.start()
 
     root = tk.Tk()
