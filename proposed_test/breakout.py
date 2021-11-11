@@ -11,7 +11,6 @@ import tracemalloc
 import itertools
 
 from socket import *
-import threading
 import io
 from memory_profiler import profile
 
@@ -301,9 +300,9 @@ class Game:
     PREDICTS = 5
     #THREADS = 10
     ### 重複あり全通り
-    #THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
+    THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
     ### 重複組み合わせ
-    THREADS = len(list(itertools.combinations_with_replacement(KEYS, PREDICTS)))
+    #THREADS = len(list(itertools.combinations_with_replacement(KEYS, PREDICTS)))
     threads = []
     cachemodels = []
     compensation = 0
@@ -333,7 +332,6 @@ class Game:
         self.subcontroller.bind('s', self.model.paddle.left)
         ###########
     def start(self):
-
         operate = threading.Thread(target=self.operating)
         operate.start()
         stream = threading.Thread(target=self.streaming)
@@ -378,6 +376,7 @@ class Game:
                 self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
+    @profile
     def prophet(self, num, keys):
         #print('現在のスレッドの数: ' + str(threading.activeCount()))
         tmpmodel = copy.deepcopy(self.model)
@@ -397,8 +396,8 @@ class Game:
                 pass
 
     def input_manager(self, frame):
-        #keys = list(itertools.product(self.KEYS, repeat=frame))
-        keys = list(itertools.combinations_with_replacement(self.KEYS, frame))
+        keys = list(itertools.product(self.KEYS, repeat=frame))
+        #keys = list(itertools.combinations_with_replacement(self.KEYS, frame))
         return keys
 
     def format_bytes(self, size): ## 使用メモリ計測
@@ -412,7 +411,7 @@ class Game:
     def log_memory(self):
         snapshot = tracemalloc.take_snapshot()
         size = sum([stat.size for stat in snapshot.statistics('filename')])
-        print(self.format_bytes(size))
+        #print(self.format_bytes(size))
 
     def operating(self):
         global input
