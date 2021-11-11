@@ -13,6 +13,7 @@ import itertools
 from socket import *
 import threading
 import io
+from memory_profiler import profile
 
 
 class Shape:
@@ -297,7 +298,7 @@ class Game:
     KEYS = ['s', 'd', 'f']
 
     TICK = 50
-    PREDICTS = 1
+    PREDICTS = 5
     #THREADS = 10
     ### 重複あり全通り
     #THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
@@ -361,8 +362,8 @@ class Game:
                 keys = self.input_manager(self.PREDICTS)
                 #print(keys)
                 for i in range(self.THREADS):
-                    #thread = threading.Thread(target=self.prophet,args=(i, keys))
-                    thread = multiprocessing.Process(target=self.prophet,args=(i, keys))
+                    thread = threading.Thread(target=self.prophet,args=(i, keys))
+                    #thread = multiprocessing.Process(target=self.prophet,args=(i, keys))
                     self.threads.append(thread)
                 for thread in self.threads:
                     thread.start()
@@ -411,7 +412,7 @@ class Game:
     def log_memory(self):
         snapshot = tracemalloc.take_snapshot()
         size = sum([stat.size for stat in snapshot.statistics('filename')])
-        #print(self.format_bytes(size))
+        print(self.format_bytes(size))
 
     def operating(self):
         global input

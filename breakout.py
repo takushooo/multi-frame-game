@@ -260,7 +260,7 @@ class SubGameView:
             os.mkdir(filepath)
         except:
             pass
-        print(str(num)+str(frame)+str(key))
+        #print(str(num)+str(frame)+str(key))
         filename=filepath+'/sub'+str(frame)+str(key)+'.png'
         self.im.save(filename)
     def delete(self):
@@ -364,12 +364,12 @@ class Game:
                 end = time.time()
                 #self.compensation = end-check
                 fps = 1/(end-start)
-                print(f'{fps:.1f} [fps]')
+                #print(f'{fps:.1f} [fps]')
                 self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
     def prophet(self, num, keys):
-        print('現在のスレッドの数: ' + str(threading.activeCount()))
+        #print('現在のスレッドの数: ' + str(threading.activeCount()))
         tmpmodel = copy.deepcopy(self.model)
         #print(keys)
         key_order = keys[num]
@@ -402,7 +402,7 @@ class Game:
     def log_memory(self):
         snapshot = tracemalloc.take_snapshot()
         size = sum([stat.size for stat in snapshot.statistics('filename')])
-        #print(self.format_bytes(size))
+        print(self.format_bytes(size))
 
 if __name__ == '__main__':
     try:

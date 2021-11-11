@@ -1,5 +1,6 @@
 import tkinter as tk
 import tracemalloc
+from memory_profiler import profile
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -213,6 +214,7 @@ class Game:
             self.controller.mainloop()
         except KeyboardInterrupt:
             self.controller.quit()
+    @profile
     def update(self):
         try:
             if self.model.message:
