@@ -15,7 +15,9 @@ def display():
     global count
     global threads
     global TICK
-    while True:
+    flag = 0
+    count+=1
+    while flag == 0:
         try:
             filepath = './src/'
             filename = filepath+str(count)+'/sub0d.png'
@@ -27,23 +29,22 @@ def display():
             filename = filepath+str(count)+'/sub0f.png'
             imgs[2] = ImageTk.PhotoImage(Image.open(filename))
             canvas.itemconfig(canvas_im2, image=imgs[2], anchor = tk.NW)
-            count+=1
             #shutil.rmtree(filepath)
+            flag = 1
         except:
-            break
+            pass
     try:
         root.after(TICK, display)
     except KeyboardInterrupt:
         print('Ctrl-c received! Sending kill to threads...')
         sys.exit()
 
-
 if __name__ == '__main__':
     global TICK
     global threads
     global count
 
-    TICK = 50
+    TICK = 20
     threads = []
     ## cacheフォルダ初期化
     try:
@@ -68,12 +69,15 @@ if __name__ == '__main__':
                 img = ImageTk.PhotoImage(Image.open(filename))
                 imgs.append(img)
             flag=1
-            count+=1
         except:
             pass
 
     canvas_im0 = canvas.create_image(0, 0, image=imgs[0], anchor = tk.NW)
     canvas_im1 = canvas.create_image(640, 0, image=imgs[1], anchor = tk.NW)
     canvas_im2 = canvas.create_image(640*2, 0, image=imgs[2], anchor = tk.NW)
+
+    for i in range(3):
+        canvas.create_rectangle(640*i, 0, 640*(i+1), 360, width=5)
+
     root.after(TICK, display)
     root.mainloop()

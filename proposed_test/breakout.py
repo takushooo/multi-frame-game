@@ -297,7 +297,7 @@ class Game:
     KEYS = ['s', 'd', 'f']
 
     TICK = 50
-    PREDICTS = 1
+    PREDICTS = 2
     THREADS = 10
     ### 重複あり全通り
     #THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
