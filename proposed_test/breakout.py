@@ -297,10 +297,10 @@ class Game:
     KEYS = ['s', 'd', 'f']
 
     TICK = 50
-    PREDICTS = 2
-    THREADS = 10
+    PREDICTS = 1
+    #THREADS = 10
     ### 重複あり全通り
-    #THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
+    THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
     ### 重複組み合わせ
     #THREADS = len(list(itertools.combinations_with_replacement(KEYS, PREDICTS)))
     threads = []
@@ -397,11 +397,11 @@ class Game:
 
     def input_manager(self):
         keys=[]
-        #keys = list(itertools.product(self.KEYS, repeat=self.PREDICTS))
+        keys = list(itertools.product(self.KEYS, repeat=self.PREDICTS))
         #keys = list(itertools.combinations_with_replacement(self.KEYS, self.PREDICTS))
-        for i in range(self.THREADS):
-            tmp = tuple(random.choices(self.KEYS, k=self.PREDICTS))
-            keys.append(tmp)
+        #for i in range(self.THREADS):
+        #    tmp = tuple(random.choices(self.KEYS, k=self.PREDICTS))
+        #    keys.append(tmp)
         return keys
 
     def format_bytes(self, size): ## 使用メモリ計測
@@ -502,10 +502,10 @@ class Game:
             time.sleep(0.05)
 
 if __name__ == '__main__':
-    try:
-        shutil.rmtree('src')
-    except:
-        pass
-    os.mkdir('src')
+    #try:
+    #    shutil.rmtree('src')
+    #except:
+    #    pass
+    #os.mkdir('src')
     tracemalloc.start()
     Game('window', '_window',width=640, height=360).start()
