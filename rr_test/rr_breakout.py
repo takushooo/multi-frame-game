@@ -9,6 +9,8 @@ from socket import *
 import threading
 import io
 
+from memory_profiler import profile
+
 class Shape:
     def __init__(self, x, y, width, height, center=False):
         if center:
@@ -240,6 +242,7 @@ class Game:
             self.controller.mainloop()
         except KeyboardInterrupt:
             self.controller.quit()
+    @profile
     def update(self):
         start = time.time()
         try:

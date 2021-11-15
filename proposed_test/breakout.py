@@ -297,10 +297,10 @@ class Game:
     KEYS = ['s', 'd', 'f']
 
     TICK = 50
-    PREDICTS = 5
-    #THREADS = 10
+    PREDICTS = 1
+    THREADS = 10
     ### 重複あり全通り
-    THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
+    #THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
     ### 重複組み合わせ
     #THREADS = len(list(itertools.combinations_with_replacement(KEYS, PREDICTS)))
     threads = []
@@ -357,7 +357,7 @@ class Game:
                 main_count+=1
                 self.model.update()
                 self.view.update(self.model)
-                keys = self.input_manager(self.PREDICTS)
+                keys = self.input_manager()
                 #print(keys)
                 for i in range(self.THREADS):
                     thread = threading.Thread(target=self.prophet,args=(i, keys))
@@ -395,9 +395,10 @@ class Game:
             except:
                 pass
 
-    def input_manager(self, frame):
-        keys = list(itertools.product(self.KEYS, repeat=frame))
-        #keys = list(itertools.combinations_with_replacement(self.KEYS, frame))
+    def input_manager(self):
+        #keys = list(itertools.product(self.KEYS, repeat=self.PREDICTS))
+        #keys = list(itertools.combinations_with_replacement(self.KEYS, self.PREDICTS))
+        keys = random.choices(self.KEYS, k=self.THREADS)
         return keys
 
     def format_bytes(self, size): ## 使用メモリ計測
