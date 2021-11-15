@@ -297,7 +297,7 @@ class Game:
     KEYS = ['s', 'd', 'f']
 
     TICK = 50
-    PREDICTS = 1
+    PREDICTS = 2
     THREADS = 10
     ### 重複あり全通り
     #THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
@@ -396,9 +396,12 @@ class Game:
                 pass
 
     def input_manager(self):
+        keys=[]
         #keys = list(itertools.product(self.KEYS, repeat=self.PREDICTS))
         #keys = list(itertools.combinations_with_replacement(self.KEYS, self.PREDICTS))
-        keys = random.choices(self.KEYS, k=self.THREADS)
+        for i in range(self.THREADS):
+            tmp = tuple(random.choices(self.KEYS, k=self.PREDICTS))
+            keys.append(tmp)
         return keys
 
     def format_bytes(self, size): ## 使用メモリ計測
