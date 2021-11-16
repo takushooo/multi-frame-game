@@ -30,7 +30,7 @@ class Shape:
         return hit_x and hit_y
 
 class Paddle(Shape):
-    def __init__(self, x, y, width=45, height=8, speed=6, color='blue'):
+    def __init__(self, x, y, width=45, height=8, speed=12, color='blue'):
         super().__init__(x, y, width, height, center=True)
         self.speed = speed
         self.color = color
@@ -297,8 +297,8 @@ class Game:
     KEYS = ['s', 'd', 'f']
 
     TICK = 50
-    PREDICTS = 2
-    THREADS = 10
+    PREDICTS = 1
+    THREADS = 3
     ### 重複あり全通り
     #THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
     ### 重複組み合わせ
@@ -376,7 +376,7 @@ class Game:
                 self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
-    @profile
+    #@profile
     def prophet(self, num, keys):
         #print('現在のスレッドの数: ' + str(threading.activeCount()))
         tmpmodel = copy.deepcopy(self.model)

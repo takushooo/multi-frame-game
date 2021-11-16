@@ -18,25 +18,35 @@ def display():
     flag = 0
     count+=1
     while flag == 0:
+        filepath = './src/'
         try:
-            filepath = './src/'
-            filename = filepath+str(count)+'/sub0d.png'
+            filename = filepath+str(count)+'/sub0s.png'
             imgs[0] = ImageTk.PhotoImage(Image.open(filename))
             canvas.itemconfig(canvas_im0, image=imgs[0], anchor = tk.NW)
-            filename = filepath+str(count)+'/sub0s.png'
-            imgs[1] = ImageTk.PhotoImage(Image.open(filename))
-            canvas.itemconfig(canvas_im1, image=imgs[1], anchor = tk.NW)
-            filename = filepath+str(count)+'/sub0f.png'
-            imgs[2] = ImageTk.PhotoImage(Image.open(filename))
-            canvas.itemconfig(canvas_im2, image=imgs[2], anchor = tk.NW)
-            #shutil.rmtree(filepath)
             flag = 1
         except:
             pass
+        try:
+            filename = filepath+str(count)+'/sub0d.png'
+            imgs[1] = ImageTk.PhotoImage(Image.open(filename))
+            canvas.itemconfig(canvas_im1, image=imgs[1], anchor = tk.NW)
+            flag = 1
+        except:
+            pass
+        try:
+            filename = filepath+str(count)+'/sub0f.png'
+            imgs[2] = ImageTk.PhotoImage(Image.open(filename))
+            canvas.itemconfig(canvas_im2, image=imgs[2], anchor = tk.NW)
+            flag = 1
+        except:
+            pass
+            #shutil.rmtree(filepath)
     try:
         root.after(TICK, display)
     except KeyboardInterrupt:
         print('Ctrl-c received! Sending kill to threads...')
+        for t in threads:
+            t.kill_received= True
         sys.exit()
 
 if __name__ == '__main__':
@@ -78,6 +88,13 @@ if __name__ == '__main__':
 
     for i in range(3):
         canvas.create_rectangle(640*i, 0, 640*(i+1), 360, width=5)
+
+    l_left = tk.Label(root, text='left', font=('Menlo', 20),)
+    l_left.place(x=640*0+300, y=0)
+    l_stop = tk.Label(root, text='stop', font=('Menlo', 20),)
+    l_stop.place(x=640*1+300, y=0)
+    l_right = tk.Label(root, text='right', font=('Menlo', 20),)
+    l_right.place(x=640*2+300, y=0)
 
     root.after(TICK, display)
     root.mainloop()
