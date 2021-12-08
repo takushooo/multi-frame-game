@@ -397,11 +397,11 @@ class Game:
 
     def input_manager(self):
         keys=[]
-        #keys = list(itertools.product(self.KEYS, repeat=self.PREDICTS))
+        keys = list(itertools.product(self.KEYS, repeat=self.PREDICTS))
         #keys = list(itertools.combinations_with_replacement(self.KEYS, self.PREDICTS))
-        for i in range(self.THREADS):
-            tmp = tuple(random.choices(self.KEYS, k=self.PREDICTS))
-            keys.append(tmp)
+        #for i in range(self.THREADS):
+        #    tmp = tuple(random.choices(self.KEYS, k=self.PREDICTS))
+        #    keys.append(tmp)
         return keys
 
     def format_bytes(self, size): ## 使用メモリ計測
