@@ -31,7 +31,7 @@ def next_state(ob,states,T,tp,ep):
             p = T[now_s][0] * tp[now_s][next_s] * ep[next_s][ob]
             if p > U[next_s][0]:
                 U[next_s] = [p,T[now_s][1]+[next_s]]
-                print(U)
+        print(U)
     return U
 
 if __name__=="__main__":
