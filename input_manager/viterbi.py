@@ -1,9 +1,9 @@
 # -*- coding:utf-8 -*-
 
-states = ('left', 'right', 'stop')
+states = ('0000', '0100', '1100', '1000', '1001', '0001', '0011', '0010', '0110')
 observations = ('left', 'right', 'stop')
 start_prob = {'left':0.0, 'right':0.0, 'stop':1.0}
-transit_prob = {'left':{'left':0.50, 'right':0.25, 'stop':0.25},
+transit_prob = {'0000':{'0000':0.50, '0100':0.25, '1100':0.00, '1000':0.00, '1001':0.00, '0001':0.25, '0011':0.00, '0010':0.00, '0110':0.00},
                 'right':{'left':0.25, 'right':0.50, 'stop':0.25},
                 'stop':{'left':0.25, 'right':0.25, 'stop':0.50}}
 emission_prob = {'left':{'left':0.50, 'right':0.25, 'stop':0.25},
