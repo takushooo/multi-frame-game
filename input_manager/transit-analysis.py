@@ -1,4 +1,5 @@
-log = 'ssssssssssssssssssssssssssssssssssssssssssssfffffffffffffffffffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddsfssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssffffffffffffffffffdffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffffffffffffffffffffffffffffffffffsdsdsdsssssssssssssssss'
+f = open('input.log', 'r')
+log = f.read()
 
 #keydetect = ['ss', 'dd', 'ff', 'sd', 'sf', 'ds', 'df', 'fs', 'fd']
 ss = 0

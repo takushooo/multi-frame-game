@@ -31,9 +31,11 @@ class Paddle(Shape):
         self.color = color
         self.name = name
     def right(self, event):
+        print('f')
         self.x1 += self.speed
         self.x2 += self.speed
     def left(self, event):
+        print('s')
         self.x1 -= self.speed
         self.x2 -= self.speed
     # 自動 ##
@@ -45,6 +47,7 @@ class Paddle(Shape):
         self.x2 -= self.speed
     ########
     def move(self):
+        print('d')
         pass
     def limit(self, area):
         adjust = (max(self.x1, area.x1) - self.x1 or
@@ -53,7 +56,7 @@ class Paddle(Shape):
         self.x2 += adjust
 
 class Ball(Shape):
-    def __init__(self, x, y, size=10, dx=4, dy=4, color="red", name='ball'):
+    def __init__(self, x, y, size=10, dx=8, dy=8, color="red", name='ball'):
         super().__init__(x, y, size, size, center=True)
         self.dx = dx
         self.dy = dy

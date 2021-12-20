@@ -435,7 +435,6 @@ class Game:
         udpServSock.bind(SrcAddr)
 
         print('----- game start -----')
-        f = open('input.log', 'w')
         while True:
             # ソケットにデータを受信した場合の処理
             # 受信データを変数に設定
@@ -445,15 +444,12 @@ class Game:
                 self.controller.quit
             elif data == b'f':
                 input = 'f'
-                f.writelines(input)
                 self.model.paddle._right()
             elif data == b's':
                 input = 's'
-                f.writelines(input)
                 self.model.paddle._left()
             else:
                 input = 'd'
-                f.writelines(input)
 
     def streaming(self):
 
