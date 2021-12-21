@@ -31,7 +31,7 @@ for i in range(len(log)-1):
     elif tmp == 'fs':
         fs += 1
     elif tmp == 'fd':
-        fs += 1
+        fd += 1
 
 print('###### stop ######')
 print('stop to stop: '+str(dd/(dd+ds+df)))
