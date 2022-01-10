@@ -7,7 +7,7 @@ import time
 #Base64でエンコードされたファイルのパス
 target_file=r"encode.txt"
 #デコードされた画像の保存先パス
-image_file=r"decode.png"
+image_file=r"decode.jpg"
 
 start_time = time.perf_counter()
 with open(target_file, 'rb') as f:
