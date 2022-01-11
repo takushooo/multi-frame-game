@@ -1,4 +1,5 @@
 from PIL import Image
+import hashlib
 import imagehash
 
 mainhash = imagehash.dhash(Image.open('main.png'))
@@ -6,11 +7,17 @@ shash = imagehash.dhash(Image.open('sub0s.png'))
 dhash = imagehash.dhash(Image.open('sub0d.png'))
 fhash = imagehash.dhash(Image.open('sub0f.png'))
 
-print('main:')
-print(hash(str(mainhash)+'d'))
 print('s: '+str(mainhash == shash)+' / dist: '+str(mainhash - shash))
-print(hash(str(shash)+'s'))
+tmp = str(shash)+'s'
+hs = hashlib.md5(tmp.encode()).hexdigest()
+print(hs)
+
 print('d: '+str(mainhash == dhash)+' / dist: '+str(mainhash - dhash))
-print(hash(str(dhash)+'d'))
+tmp = str(dhash)+'d'
+hs = hashlib.md5(tmp.encode()).hexdigest()
+print(hs)
+
 print('f: '+str(mainhash == fhash)+' / dist: '+str(mainhash - fhash))
-print(hash(str(fhash)+'f'))
+tmp = str(fhash)+'f'
+hs = hashlib.md5(tmp.encode()).hexdigest()
+print(hs)

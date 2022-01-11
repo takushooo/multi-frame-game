@@ -1,4 +1,5 @@
 import base64
+import hashlib
 import time
 
 #Base64でエンコードする画像のパス
@@ -14,7 +15,9 @@ encode=base64.b64encode(data)
 with open(encode_file,"wb") as f:
     f.write(encode)
 
-print(hash(str(encode)+'d'))
+tmp = str(encode)+'d'
+hs = hashlib.md5(tmp.encode()).hexdigest()
+print(hs)
 
 end_time = time.perf_counter()
 elapsed_time = end_time - start_time
