@@ -10,6 +10,9 @@ import shutil
 import tracemalloc
 import itertools
 
+import hashlib
+import imagehash
+
 from socket import *
 import io
 from memory_profiler import profile
@@ -482,10 +485,10 @@ class Game:
             filepath = './src/'+str(main_count)
             if input == 'f':
                 filename=filepath+'/sub0f.png'
-                input = 'd'
+                #input = 'd'
             elif input == 's':
                 filename=filepath+'/sub0s.png'
-                input = 'd'
+                #input = 'd'
             else:
                 filename=filepath+'/sub0d.png'
             if filename != prev:
@@ -493,10 +496,14 @@ class Game:
                     #print(filename)
                     prev = filename
                     img = Image.open(filename)
+                    tmp = str(imagehash.dhash(img))+str(input)
+                    hs = hashlib.md5(tmp.encode()).hexdigest()
+                    print(hs)
                     with io.BytesIO() as output:
                         img.save(output, format="PNG")
                         contents = output.getvalue()#バイナリ取得
                         udpClntSock.sendto(contents, DstAddr)
+                    input = 'd'
                 except:
                     pass
             time.sleep(0.05)
