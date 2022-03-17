@@ -247,7 +247,7 @@ class SubGameView:
         self.rectangle = self.draw.rectangle
         self.ellipse = self.draw.ellipse
         self.text = self.draw.text
-    def update(self, model, num, frame, key):
+    def update(self, model, num, frame, key, key_order):
         global main_count
         self.delete()
         self.ball(model.ball)
@@ -261,7 +261,10 @@ class SubGameView:
         except:
             pass
         #print(str(num)+str(frame)+str(key))
-        filename=filepath+'/sub'+str(frame)+str(key)+'.png'
+        keys = ''
+        for i in range(len(key_order)):
+            keys += str(key_order[i])
+        filename=filepath+'/sub'+str(frame)+keys+'.png'
         self.im.save(filename)
     def delete(self):
         self.im = Image.new('RGB', (640, 360), (128, 128, 128))
@@ -294,7 +297,7 @@ class Game:
     KEYS = ['s', 'd', 'f']
 
     TICK = 50
-    PREDICTS = 2
+    PREDICTS = 3
     #THREADS = 10
     ### 重複あり全通り
     THREADS = len(list(itertools.product(KEYS, repeat=PREDICTS)))
@@ -315,7 +318,7 @@ class Game:
         self.subcontroller = sub_window = tk.Tk()
         self.submodel = GameModel(width, height)
         self.subview = SubGameView(sub_window, width, height)
-        self.subview.update(self.submodel, 0, 0, 'd')
+        self.subview.update(self.submodel, 0, 0, 'd', ['d'])
         ###########
         self.readinput()
     def readinput(self):
@@ -381,10 +384,10 @@ class Game:
                 tmpmodel.paddle._left()
             else:
                 pass
-            try:
-                self.subview.update(tmpmodel, num, frame, key)
-            except:
-                pass
+        try:
+            self.subview.update(tmpmodel, num, self.PREDICTS, key, key_order)
+        except:
+            pass
 
     def input_manager(self, frame):
         keys = list(itertools.product(self.KEYS, repeat=frame))
@@ -402,7 +405,7 @@ class Game:
     def log_memory(self):
         snapshot = tracemalloc.take_snapshot()
         size = sum([stat.size for stat in snapshot.statistics('filename')])
-        print(self.format_bytes(size))
+        #print(self.format_bytes(size))
 
 if __name__ == '__main__':
     try:
