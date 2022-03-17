@@ -12,7 +12,7 @@ def input_manager(states,sp,tp):
     for st in states:
         T[st] = (sp[st],[st])
         prob,now_s = max([T[st] for st in T])
-    for _ in range(3):
+    for _ in range(10):
         T = next_state(states,T,tp,now_s[0])
         for st in T:
             prob,labels=T[st]
