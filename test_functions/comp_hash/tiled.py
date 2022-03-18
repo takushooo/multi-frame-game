@@ -51,13 +51,13 @@ for file in files:
         cv2.imwrite(os.path.join(tmp, '{}.png'.format(i)), img)
 
 ## hash
-start_time = time.perf_counter()
 count = n*n # all tiles of key-frame are unique
+start_time = time.perf_counter()
 for i in range(n*n):
-    keyhash = imagehash.average_hash(Image.open('./key/{}.png'.format(i)))
+    keyhash = imagehash.phash(Image.open('./key/{}.png'.format(i)))
     for file in files:
         tmp = './sub/'+str(os.path.basename(file).split('.', 1)[0])[3:]
-        subhash = imagehash.average_hash(Image.open(os.path.join(tmp, '{}.png'.format(i))))
+        subhash = imagehash.phash(Image.open(os.path.join(tmp, '{}.png'.format(i))))
         if keyhash == subhash:
             #pass
             os.remove(os.path.join(tmp, '{}.png'.format(i)))
