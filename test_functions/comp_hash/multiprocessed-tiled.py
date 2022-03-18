@@ -84,7 +84,7 @@ if __name__ == '__main__':
     num = sys.argv[1]
     operations = 3
     predicts = 3
-    keyframe('./test/sub3ddd.png', './key/', num)
+    keyframe('./test/sub2dd.png', './key/', num)
     subframe('./test/*', num)
     start_time = time.perf_counter()
     poolhash('./sub/*', './key/', num)
