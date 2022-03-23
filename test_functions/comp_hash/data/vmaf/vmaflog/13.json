@@ -1,0 +1,98 @@
+{
+  "version": "2.1.1",
+  "frames": [
+    {
+      "frameNum": 0,
+      "metrics": {
+        "integer_motion2": 0.000000,
+        "integer_motion": 0.000000,
+        "integer_adm2": 0.963191,
+        "integer_adm_scale0": 0.935071,
+        "integer_adm_scale1": 0.961801,
+        "integer_adm_scale2": 0.953173,
+        "integer_adm_scale3": 0.976421,
+        "integer_vif_scale0": 0.842007,
+        "integer_vif_scale1": 0.940365,
+        "integer_vif_scale2": 0.956243,
+        "integer_vif_scale3": 0.969192,
+        "vmaf": 84.823628
+      }
+    }
+  ],
+  "pooled_metrics": {
+    "integer_motion2": {
+      "min": 0.000000,
+      "max": 0.000000,
+      "mean": 0.000000,
+      "harmonic_mean": 0.000000
+    },
+    "integer_motion": {
+      "min": 0.000000,
+      "max": 0.000000,
+      "mean": 0.000000,
+      "harmonic_mean": 0.000000
+    },
+    "integer_adm2": {
+      "min": 0.963191,
+      "max": 0.963191,
+      "mean": 0.963191,
+      "harmonic_mean": 0.963191
+    },
+    "integer_adm_scale0": {
+      "min": 0.935071,
+      "max": 0.935071,
+      "mean": 0.935071,
+      "harmonic_mean": 0.935071
+    },
+    "integer_adm_scale1": {
+      "min": 0.961801,
+      "max": 0.961801,
+      "mean": 0.961801,
+      "harmonic_mean": 0.961801
+    },
+    "integer_adm_scale2": {
+      "min": 0.953173,
+      "max": 0.953173,
+      "mean": 0.953173,
+      "harmonic_mean": 0.953173
+    },
+    "integer_adm_scale3": {
+      "min": 0.976421,
+      "max": 0.976421,
+      "mean": 0.976421,
+      "harmonic_mean": 0.976421
+    },
+    "integer_vif_scale0": {
+      "min": 0.842007,
+      "max": 0.842007,
+      "mean": 0.842007,
+      "harmonic_mean": 0.842007
+    },
+    "integer_vif_scale1": {
+      "min": 0.940365,
+      "max": 0.940365,
+      "mean": 0.940365,
+      "harmonic_mean": 0.940365
+    },
+    "integer_vif_scale2": {
+      "min": 0.956243,
+      "max": 0.956243,
+      "mean": 0.956243,
+      "harmonic_mean": 0.956243
+    },
+    "integer_vif_scale3": {
+      "min": 0.969192,
+      "max": 0.969192,
+      "mean": 0.969192,
+      "harmonic_mean": 0.969192
+    },
+    "vmaf": {
+      "min": 84.823628,
+      "max": 84.823628,
+      "mean": 84.823628,
+      "harmonic_mean": 84.823628
+    }
+  },
+  "aggregate_metrics": {
+  }
+}

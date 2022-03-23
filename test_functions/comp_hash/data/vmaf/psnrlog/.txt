@@ -1,0 +1,1 @@
+n:1 mse_avg:26.35 mse_r:29.26 mse_g:20.38 mse_b:29.40 psnr_avg:33.92 psnr_r:33.47 psnr_g:35.04 psnr_b:33.45 

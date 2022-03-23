@@ -84,13 +84,9 @@ if __name__ == '__main__':
     num = sys.argv[1]
     operations = 3
     predicts = 3
-    keyframe('./test/sub2dd.png', './key/', num)
+    keyframe('./test/sub3ddd.png', './key/', num)
     subframe('./test/*', num)
     start_time = time.perf_counter()
     poolhash('./sub/*', './key/', num)
     execution_time = time.perf_counter() - start_time
     print(execution_time)
-
-    #print(str(count) + '/' + str(num*num*operations**predicts) + ' tiles are unique.')
-    #percentile = (1 - count / (num*num*operations**predicts)) * 100
-    #print('{:.2f}'.format(percentile) + '% reduction')

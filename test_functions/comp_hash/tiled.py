@@ -24,7 +24,8 @@ os.mkdir('sub')
 
 ## keyframe
 base = './test/sub3ddd.png'
-predicts = int(str(os.path.basename(base).split('.', 1)[0])[3:4])
+patterns = 3
+predicts = 3
 
 keyframe = cv2.imread(base)
 w, h = keyframe.shape[:2]
@@ -65,7 +66,7 @@ for i in range(n*n):
             #print(os.path.join(tmp, '{}.png'.format(i))+' is unique.')
             count = count + 1
 execution_time = time.perf_counter() - start_time
-print(execution_time)
-print(str(count) + '/' + str(n*n*predicts**predicts) + ' tiles are unique.')
-percentile = (1 - count / (n*n*predicts**predicts)) * 100
-print('{:.2f}'.format(percentile) + '% reduction')
+#print(execution_time)
+#print(str(count) + '/' + str(n*n*patterns**predicts) + ' tiles are unique.')
+percentile = (1 - count / (n*n*patterns**predicts)) * 100
+print(','+'{:.2f}'.format(percentile)+',')
