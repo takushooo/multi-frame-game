@@ -16,10 +16,11 @@ plt.rcParams.update({
 M = np.loadtxt("ssim.csv", delimiter = ",")
 x1 = M[:, 0]*M[:, 0]
 y1 = M[:, 1]
+yerr = M[:, 2]
 
 fig = plt.figure()
 ax = fig.add_subplot(111)
-#ax.set_xscale("log")
+ax.set_xscale("log")
 #ax.set_yscale("log")
 
 #plt.xlim(0, 100)
@@ -31,9 +32,8 @@ plt.yticks(np.arange(0, 2, step=0.01))
 plt.xlabel(r'Number of tiles')
 plt.ylabel('SSIM')
 
-plt.plot(x1, y1, linestyle='dotted', marker='o', fillstyle='none', label='3frame')
-
-plt.legend(loc='lower right')
+plt.errorbar(x1, y1, yerr, linestyle='dotted', marker='o', fillstyle='none', capsize=3, label='average SSIM for each predicted frame')
+#plt.legend(loc='lower right')
 plt.grid()
 
 #plt.show()

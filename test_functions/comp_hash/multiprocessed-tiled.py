@@ -52,10 +52,14 @@ def chkhash(file, src, num):
     for i in range(n*n):
         keyhash = imagehash.phash(Image.open(os.path.join(src, '{}.png'.format(i))))
         tmp = './sub/'+str(os.path.basename(file).split('.', 1)[0])
+        start_time = time.perf_counter()
         subhash = imagehash.phash(Image.open(os.path.join(tmp, '{}.png'.format(i))))
+        execution_time = time.perf_counter() - start_time
+        #print(execution_time)
         if keyhash == subhash:
             #print('Duplicate-Tile is detected.')
             os.remove(os.path.join(tmp, '{}.png'.format(i)))
+            #pass
 
 def chkhash_wrapper(args):
     return chkhash(*args)
@@ -86,7 +90,4 @@ if __name__ == '__main__':
     predicts = 3
     keyframe('./test/sub3ddd.png', './key/', num)
     subframe('./test/*', num)
-    start_time = time.perf_counter()
     poolhash('./sub/*', './key/', num)
-    execution_time = time.perf_counter() - start_time
-    print(execution_time)

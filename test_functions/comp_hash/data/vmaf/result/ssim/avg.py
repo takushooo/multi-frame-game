@@ -20,7 +20,11 @@ while True:
         vm_sum+=num
         #print(float(line[result+4:result+12]))
     else:
-        print("max: "+str(max))
-        print("avg: "+str(vm_sum/count))
-        print("min: "+str(min))
+        #print("avg: "+str(vm_sum/count))
+        if max-vm_sum/count >= min-vm_sum/count:
+            print(','+str(vm_sum/count)+','+str(max-vm_sum/count))
+            # print("err: "+str(max-vm_sum/count))
+        else:
+            print(','+str(vm_sum/count)+','+str(min-vm_sum/count))
+            #print("err: "+str(min-vm_sum/count))
         break
