@@ -27,7 +27,7 @@ ax.set_xscale("log")
 #plt.ylim(0.97, 1)
 
 #plt.xticks(np.arange(0, 12, step=2))
-plt.yticks(np.arange(0, 2, step=0.01))
+plt.yticks(np.arange(0, 2, step=0.02))
 
 plt.xlabel(r'Number of tiles')
 plt.ylabel('SSIM')
