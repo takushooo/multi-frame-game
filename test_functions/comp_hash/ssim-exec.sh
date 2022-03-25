@@ -2,7 +2,7 @@
 
 for i in {4..461}; do
     cp ../../dst/${i}/sub* ./test
-    for j in {1..10}; do
+    for j in 1 2 4 8 16 32; do
         python3 multiprocessed-tiled.py ${j}
         python3 join.py ${j}
         cd data/vmaf/
