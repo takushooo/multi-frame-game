@@ -1,1 +1,1 @@
-n:1 mse_avg:0.00 mse_r:0.00 mse_g:0.00 mse_b:0.00 psnr_avg:inf psnr_r:inf psnr_g:inf psnr_b:inf 
+n:1 mse_avg:447.55 mse_r:473.90 mse_g:394.85 mse_b:473.90 psnr_avg:21.62 psnr_r:21.37 psnr_g:22.17 psnr_b:21.37 
