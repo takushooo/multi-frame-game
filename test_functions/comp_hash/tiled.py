@@ -10,6 +10,8 @@ import shutil
 import glob
 import time
 
+from hwcounter import Timer, count, count_end
+
 try:
     shutil.rmtree('key')
 except:
@@ -52,8 +54,8 @@ for file in files:
         cv2.imwrite(os.path.join(tmp, '{}.png'.format(i)), img)
 
 ## hash
-count = n*n # all tiles of key-frame are unique
-start_time = time.perf_counter()
+tiles_count = n*n # all tiles of key-frame are unique
+start = count()
 for i in range(n*n):
     keyhash = imagehash.phash(Image.open('./key/{}.png'.format(i)))
     for file in files:
@@ -64,9 +66,9 @@ for i in range(n*n):
             os.remove(os.path.join(tmp, '{}.png'.format(i)))
         else:
             #print(os.path.join(tmp, '{}.png'.format(i))+' is unique.')
-            count = count + 1
-execution_time = time.perf_counter() - start_time
-#print(execution_time)
+            tiles_count = tiles_count + 1
+elapsed = count_end() - start
+print(f'elapsed cycles: {elapsed}')
 #print(str(count) + '/' + str(n*n*patterns**predicts) + ' tiles are unique.')
-percentile = (1 - count / (n*n*patterns**predicts)) * 100
+percentile = (1 - tiles_count / (n*n*patterns**predicts)) * 100
 print(','+'{:.2f}'.format(percentile)+',')

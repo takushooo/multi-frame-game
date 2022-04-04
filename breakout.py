@@ -11,9 +11,6 @@ import tracemalloc
 import itertools
 
 from hwcounter import Timer, count, count_end
-from time import sleep
-from math import sqrt
-
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
