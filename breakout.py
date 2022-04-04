@@ -10,6 +10,10 @@ import shutil
 import tracemalloc
 import itertools
 
+from hwcounter import Timer, count, count_end
+from time import sleep
+from math import sqrt
+
 
 class Shape:
     def __init__(self, x, y, width, height, center=False):
@@ -343,7 +347,7 @@ class Game:
         global main_count
         self.threads = []
         self.cachemodels = []
-        start = time.time()
+        start = count()
         try:
             if self.model.message:
                 input('Hit return key to end')
@@ -364,10 +368,8 @@ class Game:
                 for thread in self.threads:
                     thread.join()
                 ## 補正
-                end = time.time()
-                #self.compensation = end-check
-                fps = 1/(end-start)
-                #print(f'{fps:.1f} [fps]')
+                elapsed = count_end() -start
+                print(f'elapsed cycles: {elapsed}')
                 self.controller.after(self.TICK, self.update)
         except KeyboardInterrupt:
             self.controller.quit()
