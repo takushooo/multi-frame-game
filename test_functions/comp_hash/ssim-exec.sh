@@ -1,14 +1,11 @@
 #!/bin/sh
 
-#for i in {4..461}; do
-for i in {100..200}; do
-    cp ../../dst/${i}/sub* ./test
-    for j in 1 2 4 8 16 32; do
-        python3 multiprocessed-tiled.py ${j}
+for j in `seq 1 5`; do
+    for k in `seq 0 51`; do
+        python3 multiprocessed-tiled.py ${j} ${k}
         python3 join.py ${j}
-        cd data/vmaf/
-        bash ssim.sh
-        cat ssimlog/* >> result/ssim/ssim${j}.txt
-        cd ../../
+        bash ssimpsnr.sh
+        cat ./ssimlog/*.txt >> ./ssimlog/result/ssim-${j}tiles-${k}qp.txt
+        cat ./psnrlog/*.txt >> ./psnrlog/result/psnr-${j}tiles-${k}qp.txt
     done
 done

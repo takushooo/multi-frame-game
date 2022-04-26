@@ -20,7 +20,7 @@ yerr = M[:, 2]
 
 fig = plt.figure()
 ax = fig.add_subplot(111)
-ax.set_xscale("log",basex=4)
+#ax.set_xscale("log",basex=4)
 #ax.set_yscale("log")
 
 #plt.xlim(0, 100)

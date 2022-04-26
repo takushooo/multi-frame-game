@@ -13,9 +13,12 @@ import time
 import threading
 import multiprocessing
 
+import ffmpeg
+
 ## keyframe
 def keyframe(file, dst, num):
     base = file
+    tmp = './keyenc'
 
     frame = cv2.imread(base)
     w, h = frame.shape[:2]
@@ -25,6 +28,9 @@ def keyframe(file, dst, num):
     c = [frame[x0*x:x0*(x+1), y0*y:y0*(y+1)] for x in range(n) for y in range(n)]
     for i, img in enumerate(c):
         cv2.imwrite(os.path.join(dst, '{}.png'.format(i)), img)
+        stream = ffmpeg.input(os.path.join(dst, '{}.png'.format(i)))
+        stream = ffmpeg.output(stream, os.path.join(tmp, '{}encoded.jpg'.format(i)), qp=sys.argv[2])
+        ffmpeg.run(stream, overwrite_output=True)
 
 ## subframe
 def subframe(path, num):
@@ -60,6 +66,10 @@ def chkhash(file, src, num):
             #print('Duplicate-Tile is detected.')
             os.remove(os.path.join(tmp, '{}.png'.format(i)))
             #pass
+        else:
+            stream = ffmpeg.input(os.path.join(tmp, '{}.png'.format(i)))
+            stream = ffmpeg.output(stream, os.path.join(tmp, '{}encoded.jpg'.format(i)), qp=sys.argv[2])
+            ffmpeg.run(stream, overwrite_output=True)
 
 def chkhash_wrapper(args):
     return chkhash(*args)
@@ -84,6 +94,11 @@ if __name__ == '__main__':
     except:
         pass
     os.mkdir('sub')
+    try:
+        shutil.rmtree('keyenc')
+    except:
+        pass
+    os.mkdir('keyenc')
 
     num = sys.argv[1]
     operations = 3

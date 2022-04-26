@@ -4,7 +4,7 @@ import re
 count = 0
 vm_sum = 0
 max = 0
-min = 9999
+min = 1
 
 fileobj = open(sys.argv[1], "r", encoding="utf_8")
 while True:

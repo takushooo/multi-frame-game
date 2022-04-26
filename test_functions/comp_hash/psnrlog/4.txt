@@ -1,0 +1,1 @@
+n:1 mse_avg:1.46 mse_y:0.32 mse_u:4.54 mse_v:2.98 psnr_avg:46.47 psnr_y:53.12 psnr_u:41.56 psnr_v:43.38 

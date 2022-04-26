@@ -30,8 +30,8 @@ ax = fig.add_subplot(111)
 #ax.set_xscale("log")
 #ax.set_yscale("log")
 
-#plt.xlim(0, 100)
-#plt.ylim(0, 100)
+plt.xlim(0, 25)
+plt.ylim(0, 100)
 
 #plt.xticks(np.arange(0, 12, step=2))
 #plt.yticks(np.arange(1, 6, step=1))
