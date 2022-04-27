@@ -30,20 +30,20 @@ ax = fig.add_subplot(111)
 #ax.set_xscale("log")
 #ax.set_yscale("log")
 
-plt.xlim(0, 25)
-plt.ylim(0, 100)
+#plt.xlim(0, 25)
+#plt.ylim(0, 100)
 
 #plt.xticks(np.arange(0, 12, step=2))
 #plt.yticks(np.arange(1, 6, step=1))
 
-plt.xlabel(r'Numbe of tiles')
+plt.xlabel(r'Number of tiles')
 plt.ylabel('Reduction [\%]')
 
-plt.plot(x1, y1, linestyle='dotted', marker='o', fillstyle='none', label='1 frame')
-plt.plot(x2, y2, linestyle='dotted', marker='v', fillstyle='none', label='2 frame')
-plt.plot(x3, y3, linestyle='dotted', marker='^', fillstyle='none', label='3 frame')
-plt.plot(x4, y4, linestyle='dotted', marker='s', fillstyle='none', label='4 frame')
-plt.plot(x5, y5, linestyle='dotted', marker='D', fillstyle='none', label='5 frame')
+plt.plot(x1[:5:], y1[:5:], linestyle='dotted', linewidth=0, marker='o', fillstyle='none', label='1 frame')
+plt.plot(x2[:5:], y2[:5:], linestyle='dashed', linewidth=0, marker='v', fillstyle='none', label='2 frame')
+plt.plot(x3[:5:], y3[:5:], linestyle='dashdot', linewidth=0, marker='^', fillstyle='none', label='3 frame')
+#plt.plot(x4, y4, linestyle='dotted', marker='s', fillstyle='none', label='4 frame')
+#plt.plot(x5, y5, linestyle='dotted', marker='D', fillstyle='none', label='5 frame')
 
 plt.legend(loc='lower right')
 plt.grid()
